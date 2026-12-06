@@ -40,7 +40,12 @@ impl Tab {
 }
 
 fn main() {
-    #[cfg(any(feature = "mobile", feature = "web"))]
+    #[cfg(feature = "mobile")]
+    dioxus::LaunchBuilder::mobile()
+        .with_cfg(dioxus::mobile::Config::new().with_custom_index(theme::NATIVE_INDEX.into()))
+        .launch(app);
+
+    #[cfg(all(feature = "web", not(feature = "mobile")))]
     dioxus::launch(app);
 
     #[cfg(not(any(feature = "mobile", feature = "web")))]
@@ -51,7 +56,9 @@ fn main() {
 }
 
 fn app() -> Element {
-    let mut tab = use_signal(|| Tab::Home);
+    let tab = use_signal(|| Tab::Home);
+    let has_navigated = use_signal(|| false);
+    let mut main_element = use_signal(|| None::<std::rc::Rc<MountedData>>);
     let mut light = use_signal(|| false);
     let mut notifications = use_signal(|| false);
     let service = use_hook(MockService::default);
@@ -62,17 +69,36 @@ fn app() -> Element {
             async move { service.account().await }
         }
     });
+    use_effect(move || {
+        let _ = tab();
+        if has_navigated()
+            && let Some(element) = main_element()
+        {
+            spawn(async move {
+                let _ = element.set_focus(true).await;
+            });
+        }
+    });
     let active = tab();
+    let navigate = move |next| {
+        if tab() != next {
+            let mut has_navigated = has_navigated;
+            let mut tab = tab;
+            has_navigated.set(true);
+            tab.set(next);
+        }
+    };
     rsx! {
         document::Title { "UPI Preview" }
-        document::Meta { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }
         style { {theme::STYLES} }
         div { class: if light() { "shell light" } else { "shell" },
             header { class: "top",
                 span { class: "brand", span { class: "brand-mark", "aria-hidden": "true", "↗" } "UPI Preview" }
                 span { class: "badge", "Demo mode" }
             }
-            main { key: "{active.label()}",
+            main {
+                tabindex: "-1", "aria-label": active.label(),
+                onmounted: move |event| main_element.set(Some(event.data())),
                 if active == Tab::Profile {
                     Profile {
                         light: light(), notifications: notifications(),
@@ -82,7 +108,7 @@ fn app() -> Element {
                 } else {
                     match account() {
                         Some(Ok(data)) => match active {
-                            Tab::Home => rsx! { Home { account: data, on_scan: move |_| tab.set(Tab::Scan), on_activity: move |_| tab.set(Tab::Activity) } },
+                            Tab::Home => rsx! { Home { account: data, on_scan: move |_| navigate(Tab::Scan), on_activity: move |_| navigate(Tab::Activity) } },
                             Tab::Activity => rsx! { Activity { transactions: data.transactions } },
                             Tab::Scan => rsx! { Scan { service: service.clone(), balance: data.paise, on_recorded: move |_| account.restart() } },
                             Tab::Profile => rsx! {},
@@ -101,7 +127,7 @@ fn app() -> Element {
                         key: "{item.label()}",
                         r#type: "button",
                         "aria-current": if item == active { "page" } else { "false" },
-                        onclick: move |_| tab.set(item),
+                        onclick: move |_| navigate(item),
                         span { "aria-hidden": "true", "{item.icon()}" }
                         "{item.label()}"
                     }

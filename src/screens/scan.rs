@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 
 use crate::{
-    components::{Action, Panel, ReviewDialog},
+    components::{Action, Panel, ReviewDialog, focus_on_mount},
     service::{MockService, PreviewService, Transaction, money, parse_amount},
 };
 
@@ -35,7 +35,7 @@ pub fn Scan(service: MockService, balance: u64, on_recorded: EventHandler<()>) -
             Step::Amount => rsx! {
                 Panel {
                     small { "Demo recipient · {recipient.reference}" }
-                    h2 { "{recipient.name}" }
+                    h2 { tabindex: "-1", onmounted: focus_on_mount, "{recipient.name}" }
                     form {
                         onsubmit: move |event| {
                             event.prevent_default();
@@ -50,13 +50,14 @@ pub fn Scan(service: MockService, balance: u64, on_recorded: EventHandler<()>) -
                         label { class: "field", "Amount (₹)",
                             input {
                                 r#type: "text", inputmode: "decimal", value: "{amount}", placeholder: "0.00",
-                                "aria-describedby": "demo-limit",
+                                "aria-describedby": if error().is_some() { "demo-limit amount-error" } else { "demo-limit" },
+                                "aria-invalid": if error().is_some() { "true" } else { "false" },
                                 oninput: move |event| { amount.set(event.value()); error.set(None); }
                             }
                         }
                         small { id: "demo-limit", "Available in demo balance: {money(balance)}" }
                         if let Some(message) = error() {
-                            p { class: "error", role: "alert", "{message}" }
+                            p { id: "amount-error", class: "error", role: "alert", "{message}" }
                         }
                         button { class: "button primary", r#type: "submit", "Review simulation" }
                     }
@@ -110,7 +111,7 @@ pub fn Scan(service: MockService, balance: u64, on_recorded: EventHandler<()>) -
                 Panel {
                     div { role: "status",
                         small { "Demo receipt · {transaction.id}" }
-                        h2 { "Simulation complete" }
+                        h2 { tabindex: "-1", onmounted: focus_on_mount, "Simulation complete" }
                         p { "{money(transaction.paise)} · {transaction.name}" }
                         p { "Added to demo activity. No money moved." }
                     }

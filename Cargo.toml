@@ -9,7 +9,7 @@ dioxus = { version = "=0.7.10", default-features = false, features = ["minimal",
 
 [features]
 mobile = ["dioxus/mobile"]
-web = ["dioxus/web", "dep:web-sys"]
+web = ["dioxus/web", "dioxus/mounted", "dep:web-sys"]
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Dioxus 0.7.10 history uses Location even with its default features disabled.
