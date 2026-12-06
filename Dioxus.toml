@@ -1,0 +1,6 @@
+[application]
+name = "upi-mobile"
+default_platform = "android"
+
+[web.app]
+title = "UPI Preview"

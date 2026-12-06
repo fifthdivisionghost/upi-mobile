@@ -1,0 +1,76 @@
+use dioxus::prelude::*;
+
+use crate::service::{Direction, Transaction, money};
+
+#[component]
+pub fn Panel(children: Element) -> Element {
+    rsx! { div { class: "panel", {children} } }
+}
+
+#[component]
+pub fn ReviewDialog(title: &'static str, children: Element) -> Element {
+    rsx! {
+        dialog { open: true, class: "panel review-dialog", "aria-label": title,
+            h2 { "{title}" }
+            {children}
+        }
+    }
+}
+
+#[component]
+pub fn Action(
+    label: &'static str,
+    #[props(default)] primary: bool,
+    on_press: EventHandler<()>,
+) -> Element {
+    rsx! {
+        button {
+            r#type: "button", class: if primary { "button primary" } else { "button" },
+            onclick: move |_| on_press.call(()), "{label}"
+        }
+    }
+}
+
+#[component]
+pub fn StateMessage(
+    title: &'static str,
+    message: &'static str,
+    #[props(default)] loading: bool,
+) -> Element {
+    rsx! {
+        Panel {
+            div { role: "status", class: "state",
+                if loading { span { class: "spinner", "aria-hidden": "true" } }
+                strong { "{title}" }
+                p { "{message}" }
+            }
+        }
+    }
+}
+
+#[component]
+pub fn TransactionRow(transaction: Transaction) -> Element {
+    let incoming = transaction.direction == Direction::Incoming;
+    let arrow = if incoming { "↙" } else { "↗" };
+    let sign = if incoming { "+" } else { "−" };
+    let direction = transaction.direction.label();
+    let amount = money(transaction.paise);
+    rsx! {
+        details { class: "transaction",
+            summary {
+                span { class: "tile", "aria-hidden": "true", "{arrow}" }
+                span { class: "row-label",
+                    strong { "{transaction.name}" }
+                    small { "{direction} · Simulated" }
+                }
+                strong { class: if incoming { "amount positive" } else { "amount" }, "{sign}{amount}" }
+                span { class: "chevron", "aria-hidden": "true", "›" }
+            }
+            dl { class: "transaction-details",
+                dt { "Demo reference" } dd { "{transaction.id}" }
+                dt { "Description" } dd { "{transaction.note}" }
+                dt { "Status" } dd { "Simulated transaction" }
+            }
+        }
+    }
+}
