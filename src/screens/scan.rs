@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 
 use crate::{
     components::{Action, Panel, ReviewDialog, focus_on_mount},
-    service::{MockService, PreviewService, Transaction, money, parse_amount},
+    service::{Recipient, SimulationFuture, Transaction, money, parse_amount},
 };
 
 #[derive(Clone, PartialEq)]
@@ -16,15 +16,15 @@ enum Step {
 
 #[component]
 pub fn Scan(
-    service: MockService,
+    recipient: Recipient,
     balance: u64,
+    on_simulate: Callback<u64, SimulationFuture>,
     on_recorded: EventHandler<()>,
     on_view_activity: EventHandler<String>,
 ) -> Element {
     let mut step = use_signal(|| Step::Camera);
     let mut amount = use_signal(String::new);
     let mut error = use_signal(|| None::<&'static str>);
-    let recipient = service.recipient();
 
     rsx! {
         h1 { "Scan & pay" }
@@ -71,7 +71,6 @@ pub fn Scan(
             },
             Step::Review(paise) | Step::Submitting(paise) => {
                 let submitting = matches!(step(), Step::Submitting(_));
-                let service = service.clone();
                 rsx! {
                     ReviewDialog { title: "Review payment",
                         small { "Simulated payment · {recipient.reference}" }
@@ -87,9 +86,9 @@ pub fn Scan(
                                     if !matches!(step(), Step::Review(_)) { return; }
                                     error.set(None);
                                     step.set(Step::Submitting(paise));
-                                    let service = service.clone();
+                                    let simulation = on_simulate.call(paise);
                                     spawn(async move {
-                                        match service.simulate(paise).await {
+                                        match simulation.await {
                                             Ok(transaction) => {
                                                 step.set(Step::Result(transaction));
                                                 on_recorded.call(());

@@ -1,4 +1,4 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, future::Future, pin::Pin, rc::Rc};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Direction {
@@ -26,32 +26,34 @@ pub struct Transaction {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Account {
-    pub name: &'static str,
-    pub reference: &'static str,
+    pub reference: String,
     pub paise: u64,
     pub transactions: Vec<Transaction>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Recipient {
-    pub name: &'static str,
-    pub reference: &'static str,
+    pub name: String,
+    pub reference: String,
 }
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PreviewProfile {
+    pub name: String,
+    pub initials: String,
+}
+
+pub type SimulationFuture = Pin<Box<dyn Future<Output = Result<Transaction, &'static str>>>>;
 
 pub trait PreviewService {
     async fn account(&self) -> Result<Account, &'static str>;
+    fn profile(&self) -> PreviewProfile;
     fn recipient(&self) -> Recipient;
     async fn simulate(&self, paise: u64) -> Result<Transaction, &'static str>;
 }
 
 #[derive(Clone)]
 pub struct MockService(Rc<RefCell<Account>>);
-
-impl PartialEq for MockService {
-    fn eq(&self, other: &Self) -> bool {
-        Rc::ptr_eq(&self.0, &other.0)
-    }
-}
 
 impl Default for MockService {
     fn default() -> Self {
@@ -96,8 +98,7 @@ impl Default for MockService {
         .collect();
 
         Self(Rc::new(RefCell::new(Account {
-            name: "Aarav Mehta",
-            reference: "DEMO-4821",
+            reference: "DEMO-4821".into(),
             paise: 2_485_060,
             transactions,
         })))
@@ -109,10 +110,17 @@ impl PreviewService for MockService {
         Ok(self.0.borrow().clone())
     }
 
+    fn profile(&self) -> PreviewProfile {
+        PreviewProfile {
+            name: "Aarav Mehta".into(),
+            initials: "AM".into(),
+        }
+    }
+
     fn recipient(&self) -> Recipient {
         Recipient {
-            name: "Cedar Studio",
-            reference: "DEMO-QR-01",
+            name: "Cedar Studio".into(),
+            reference: "DEMO-QR-01".into(),
         }
     }
 
@@ -124,7 +132,7 @@ impl PreviewService for MockService {
 
         let transaction = Transaction {
             id: format!("DEMO-{}", 101 + account.transactions.len()),
-            name: self.recipient().name.into(),
+            name: self.recipient().name,
             note: "QR payment simulation".into(),
             paise,
             direction: Direction::Outgoing,

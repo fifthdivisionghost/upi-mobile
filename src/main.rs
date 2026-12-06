@@ -7,7 +7,7 @@ use dioxus::prelude::*;
 
 use components::{Action, Panel, StateMessage};
 use screens::{Activity, Home, Profile, Scan};
-use service::{MockService, PreviewService};
+use service::{MockService, PreviewService, SimulationFuture};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
@@ -56,13 +56,16 @@ fn main() {
 }
 
 fn app() -> Element {
+    preview(use_hook(MockService::default))
+}
+
+fn preview(service: impl PreviewService + Clone + 'static) -> Element {
     let tab = use_signal(|| Tab::Home);
     let mut receipt_reference = use_signal(|| None::<String>);
     let has_navigated = use_signal(|| false);
     let mut main_element = use_signal(|| None::<std::rc::Rc<MountedData>>);
     let mut light = use_signal(|| false);
     let mut notifications = use_signal(|| false);
-    let service = use_hook(MockService::default);
     let mut account = use_resource({
         let service = service.clone();
         move || {
@@ -81,6 +84,7 @@ fn app() -> Element {
         }
     });
     let active = tab();
+    let profile = service.profile();
     let navigate = move |next| {
         if tab() != next {
             let mut has_navigated = has_navigated;
@@ -104,6 +108,7 @@ fn app() -> Element {
                 onmounted: move |event| main_element.set(Some(event.data())),
                 if active == Tab::Profile {
                     Profile {
+                        profile,
                         light: light(), notifications: notifications(),
                         on_theme: move |value| light.set(value),
                         on_notifications: move |value| notifications.set(value)
@@ -114,12 +119,16 @@ fn app() -> Element {
                             StateMessage { title: "Loading demo activity", message: "Finding the simulated transaction.", loading: true }
                         },
                         Some(Ok(data)) => match active {
-                            Tab::Home => rsx! { Home { account: data, on_scan: move |_| navigate(Tab::Scan), on_activity: move |_| navigate(Tab::Activity) } },
+                            Tab::Home => rsx! { Home { account: data, name: profile.name, on_scan: move |_| navigate(Tab::Scan), on_activity: move |_| navigate(Tab::Activity) } },
                             Tab::Activity => rsx! { Activity { transactions: data.transactions, receipt_reference: receipt_reference() } },
                             Tab::Scan => rsx! {
                                 Scan {
-                                    service: service.clone(),
+                                    recipient: service.recipient(),
                                     balance: data.paise,
+                                    on_simulate: move |paise| -> SimulationFuture {
+                                        let service = service.clone();
+                                        Box::pin(async move { service.simulate(paise).await })
+                                    },
                                     on_recorded: move |_| account.restart(),
                                     on_view_activity: move |reference: String| {
                                         navigate(Tab::Activity);
@@ -150,5 +159,82 @@ fn app() -> Element {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dioxus::dioxus_core::Mutation;
+    use service::{Account, PreviewProfile, Recipient, Transaction};
+
+    #[derive(Clone)]
+    struct AlternatePreview {
+        offline: bool,
+    }
+
+    impl PreviewService for AlternatePreview {
+        async fn account(&self) -> Result<Account, &'static str> {
+            if self.offline {
+                return Err("Alternate preview is offline.");
+            }
+            Ok(Account {
+                reference: String::from("TEST-42"),
+                paise: 42_100,
+                transactions: Vec::new(),
+            })
+        }
+
+        fn profile(&self) -> PreviewProfile {
+            PreviewProfile {
+                name: String::from("Leena Rao"),
+                initials: String::from("LR"),
+            }
+        }
+
+        fn recipient(&self) -> Recipient {
+            Recipient {
+                name: String::from("Alternate Demo"),
+                reference: String::from("TEST-QR"),
+            }
+        }
+
+        async fn simulate(&self, _paise: u64) -> Result<Transaction, &'static str> {
+            Err("Alternate preview does not simulate payments.")
+        }
+    }
+
+    fn rendered_text(app: fn() -> Element) -> Vec<String> {
+        let mut dom = VirtualDom::new(app);
+        let mut initial = dom.rebuild_to_vec();
+        initial.edits.extend(dom.render_immediate_to_vec().edits);
+        initial
+            .edits
+            .into_iter()
+            .filter_map(|edit| match edit {
+                Mutation::CreateTextNode { value, .. } | Mutation::SetText { value, .. } => {
+                    Some(value)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn alternate_service_supplies_home_data() {
+        let rendered = rendered_text(|| preview(AlternatePreview { offline: false }));
+        assert!(rendered.iter().any(|value| value == "Hello, Leena."));
+        assert!(rendered.iter().any(|value| value == "₹421.00"));
+        assert!(rendered.iter().any(|value| value.contains("TEST-42")));
+    }
+
+    #[test]
+    fn alternate_service_error_reaches_the_app() {
+        let rendered = rendered_text(|| preview(AlternatePreview { offline: true }));
+        assert!(
+            rendered
+                .iter()
+                .any(|value| value == "Alternate preview is offline.")
+        );
     }
 }
