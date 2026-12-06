@@ -1,21 +1,32 @@
 use dioxus::prelude::*;
 
 use crate::{
-    components::{Panel, StateMessage, TransactionRow},
+    components::{Action, Panel, StateMessage, TransactionRow},
     service::{Direction, Transaction},
 };
 
 #[component]
-pub fn Activity(transactions: Vec<Transaction>) -> Element {
-    let mut query = use_signal(String::new);
+pub fn Activity(
+    transactions: Vec<Transaction>,
+    #[props(!optional)] receipt_reference: Option<String>,
+) -> Element {
+    let mut query = use_signal(|| receipt_reference.clone().unwrap_or_default());
+    let mut selected_receipt = use_signal(|| receipt_reference);
     let mut filter = use_signal(|| None::<Direction>);
     let normalized = query().trim().to_lowercase();
+    let selected = selected_receipt();
+    let direction_filter = filter();
     let filtered: Vec<_> = transactions
         .into_iter()
         .filter(|item| {
-            filter().is_none_or(|direction| direction == item.direction)
-                && (item.name.to_lowercase().contains(&normalized)
-                    || item.id.to_lowercase().contains(&normalized))
+            direction_filter.is_none_or(|direction| direction == item.direction)
+                && match &selected {
+                    Some(reference) => item.id == *reference,
+                    None => {
+                        item.name.to_lowercase().contains(&normalized)
+                            || item.id.to_lowercase().contains(&normalized)
+                    }
+                }
         })
         .collect();
 
@@ -25,8 +36,17 @@ pub fn Activity(transactions: Vec<Transaction>) -> Element {
             "Search transactions"
             input {
                 r#type: "search", value: "{query}", placeholder: "Name or demo reference",
-                oninput: move |event| query.set(event.value())
+                oninput: move |event| {
+                    query.set(event.value());
+                    selected_receipt.set(None);
+                }
             }
+        }
+        if !normalized.is_empty() {
+            Action { label: "Clear search", on_press: move |_| {
+                query.set(String::new());
+                selected_receipt.set(None);
+            } }
         }
         div { class: "filters", role: "group", "aria-label": "Transaction direction",
             for (label, direction) in [("All", None), ("Incoming", Some(Direction::Incoming)), ("Outgoing", Some(Direction::Outgoing))] {
@@ -42,7 +62,11 @@ pub fn Activity(transactions: Vec<Transaction>) -> Element {
         } else {
             Panel {
                 for transaction in filtered {
-                    TransactionRow { key: "{transaction.id}", transaction }
+                    TransactionRow {
+                        key: "{transaction.id}",
+                        expanded: selected.as_ref() == Some(&transaction.id),
+                        transaction
+                    }
                 }
             }
         }

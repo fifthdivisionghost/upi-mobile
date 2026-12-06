@@ -54,14 +54,14 @@ pub fn StateMessage(
 }
 
 #[component]
-pub fn TransactionRow(transaction: Transaction) -> Element {
+pub fn TransactionRow(transaction: Transaction, #[props(default)] expanded: bool) -> Element {
     let incoming = transaction.direction == Direction::Incoming;
     let arrow = if incoming { "↙" } else { "↗" };
     let sign = if incoming { "+" } else { "−" };
     let direction = transaction.direction.label();
     let amount = money(transaction.paise);
     rsx! {
-        details { class: "transaction",
+        details { class: "transaction", open: expanded,
             summary {
                 span { class: "tile", "aria-hidden": "true", "{arrow}" }
                 span { class: "row-label",

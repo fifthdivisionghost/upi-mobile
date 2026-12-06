@@ -57,6 +57,7 @@ fn main() {
 
 fn app() -> Element {
     let tab = use_signal(|| Tab::Home);
+    let mut receipt_reference = use_signal(|| None::<String>);
     let has_navigated = use_signal(|| false);
     let mut main_element = use_signal(|| None::<std::rc::Rc<MountedData>>);
     let mut light = use_signal(|| false);
@@ -83,7 +84,9 @@ fn app() -> Element {
     let navigate = move |next| {
         if tab() != next {
             let mut has_navigated = has_navigated;
+            let mut receipt_reference = receipt_reference;
             let mut tab = tab;
+            receipt_reference.set(None);
             has_navigated.set(true);
             tab.set(next);
         }
@@ -107,10 +110,23 @@ fn app() -> Element {
                     }
                 } else {
                     match account() {
+                        Some(Ok(_)) if active == Tab::Activity && receipt_reference().is_some() && account.pending() => rsx! {
+                            StateMessage { title: "Loading demo activity", message: "Finding the simulated transaction.", loading: true }
+                        },
                         Some(Ok(data)) => match active {
                             Tab::Home => rsx! { Home { account: data, on_scan: move |_| navigate(Tab::Scan), on_activity: move |_| navigate(Tab::Activity) } },
-                            Tab::Activity => rsx! { Activity { transactions: data.transactions } },
-                            Tab::Scan => rsx! { Scan { service: service.clone(), balance: data.paise, on_recorded: move |_| account.restart() } },
+                            Tab::Activity => rsx! { Activity { transactions: data.transactions, receipt_reference: receipt_reference() } },
+                            Tab::Scan => rsx! {
+                                Scan {
+                                    service: service.clone(),
+                                    balance: data.paise,
+                                    on_recorded: move |_| account.restart(),
+                                    on_view_activity: move |reference: String| {
+                                        navigate(Tab::Activity);
+                                        receipt_reference.set(Some(reference));
+                                    }
+                                }
+                            },
                             Tab::Profile => rsx! {},
                         },
                         Some(Err(message)) if !account.pending() => rsx! {
