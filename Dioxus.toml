@@ -4,3 +4,9 @@ default_platform = "android"
 
 [web.app]
 title = "UPI Preview"
+
+[bundle]
+identifier = "com.fifthdivisionghost.upipreview"
+
+[android]
+compile_sdk = 35
