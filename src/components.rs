@@ -2,6 +2,11 @@ use dioxus::prelude::*;
 
 use crate::service::{Direction, Transaction, money};
 
+pub async fn focus_on_mount(event: MountedEvent) {
+    // Some renderers do not implement programmatic focus.
+    let _ = event.set_focus(true).await;
+}
+
 #[component]
 pub fn Panel(children: Element) -> Element {
     rsx! { div { class: "panel", {children} } }
@@ -11,7 +16,7 @@ pub fn Panel(children: Element) -> Element {
 pub fn ReviewDialog(title: &'static str, children: Element) -> Element {
     rsx! {
         dialog { open: true, class: "panel review-dialog", "aria-label": title,
-            h2 { "{title}" }
+            h2 { tabindex: "-1", onmounted: focus_on_mount, "{title}" }
             {children}
         }
     }

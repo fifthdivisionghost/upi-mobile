@@ -1,3 +1,15 @@
+// Dioxus injects its WebView loader just before the closing body tag.
+#[cfg(feature = "mobile")]
+pub const NATIVE_INDEX: &str = r#"<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UPI Preview</title>
+</head>
+<body><div id="main"></div></body>
+</html>"#;
+
 pub const STYLES: &str = r#"
 * { box-sizing: border-box; }
 body { margin: 0; background: #101513; font: 1rem/1.5 system-ui, sans-serif; }
@@ -5,7 +17,7 @@ body { margin: 0; background: #101513; font: 1rem/1.5 system-ui, sans-serif; }
   --canvas: #101513; --surface: #19211d; --text: #f0f7f2; --muted: #acbdb2;
   --accent: #a9f0c2; --ink: #14241a; --border: #34463c; --tint: #253d2e; --error: #ffb6ad;
   color-scheme: dark; color: var(--text); background: var(--canvas);
-  min-height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .shell.light {
   --canvas: #f1f5f1; --surface: #fff; --text: #18251d; --muted: #4d6356;
@@ -14,7 +26,8 @@ body { margin: 0; background: #101513; font: 1rem/1.5 system-ui, sans-serif; }
 }
 .top, nav {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding-inline: max(16px, calc((100% - 36rem) / 2 + 16px), env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-left: max(16px, calc((100% - 36rem) / 2 + 16px), env(safe-area-inset-left));
+  padding-right: max(16px, calc((100% - 36rem) / 2 + 16px), env(safe-area-inset-right));
   background: var(--surface);
 }
 .top { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -45,6 +58,7 @@ button:disabled { cursor: default; opacity: .65; }
 .filters button { font-size: .875rem; padding-inline: 12px; }
 .filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main:focus-visible { outline-offset: -2px; }
 .field { display: grid; gap: 8px; font-size: .875rem; font-weight: 650; }
 .field input { width: 100%; min-height: 48px; padding: 8px 12px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; }
 .field input::placeholder { color: var(--muted); }
