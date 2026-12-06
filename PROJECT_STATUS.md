@@ -28,14 +28,14 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 ## Active and pending
 
 - Milestone 10: Rust targets installed for Android arm64, iOS arm64 devices, and the iOS arm64 simulator.
-- Android: `cargo check --locked --features mobile --target aarch64-linux-android` passed. `dx build --android` stopped because the Android NDK is unavailable. APK packaging and emulator testing remain pending.
+- Android: arm64 type checking passes. Android SDK Manager 22.0 and Temurin JDK 17 are installed and verified on this Mac. The SDK Manager reports unaccepted licenses, so the Android platform, NDK, and emulator packages are pending.
 - iOS: `dx build --ios` and the simulator Cargo check reached compilation. Both stopped when `xcrun` could not locate the `iphonesimulator` SDK. Full Xcode and an iOS Simulator runtime are pending.
 - Milestone 11: review layout, accessibility, navigation, and payment simulation on both platforms after the builds work.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. Use the [Android SDK Manager](https://developer.android.com/studio/intro/update#sdk-manager) to review the SDK terms and install the platform SDK, build tools, side-by-side NDK, platform tools, and an arm64 emulator image. Set `ANDROID_HOME` to the SDK root and `ANDROID_NDK_HOME` to the installed NDK directory. Boot the emulator, run `dx build --android`, then `dx serve --android`.
+1. The SDK Manager is ready at `~/Library/Android/sdk/cmdline-tools/latest/bin/sdkmanager`. Run it with `--licenses` to review the terms. After the necessary licenses are accepted, install Android Platform 35, Build Tools 35, NDK 29, platform tools, and an arm64 emulator image. Set `ANDROID_HOME` to the SDK root, `ANDROID_NDK_HOME` to the installed NDK directory, and `JAVA_HOME` to JDK 17. Boot the emulator, run `dx build --android`, then `dx serve --android`. [Android SDK setup](https://developer.android.com/tools/sdkmanager)
 2. Install [full Xcode and an iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Select full Xcode as the developer directory. Confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
 3. On each platform, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
 
