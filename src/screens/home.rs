@@ -6,12 +6,13 @@ use crate::{
 };
 
 #[component]
-pub fn Home(account: Account, on_scan: EventHandler<()>, on_activity: EventHandler<()>) -> Element {
-    let first_name = account
-        .name
-        .split_whitespace()
-        .next()
-        .unwrap_or(account.name);
+pub fn Home(
+    account: Account,
+    name: String,
+    on_scan: EventHandler<()>,
+    on_activity: EventHandler<()>,
+) -> Element {
+    let first_name = name.split_whitespace().next().unwrap_or(&name);
     let balance = money(account.paise);
     rsx! {
         h1 { "Hello, {first_name}." }

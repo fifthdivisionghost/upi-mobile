@@ -1,9 +1,10 @@
 use dioxus::prelude::*;
 
-use crate::components::Panel;
+use crate::{components::Panel, service::PreviewProfile};
 
 #[component]
 pub fn Profile(
+    profile: PreviewProfile,
     light: bool,
     notifications: bool,
     on_theme: EventHandler<bool>,
@@ -13,8 +14,8 @@ pub fn Profile(
         h1 { "Profile" }
         Panel {
             div { class: "identity",
-                span { class: "tile", "aria-hidden": "true", "AM" }
-                div { strong { "Aarav Mehta" } small { "Demo profile" } }
+                span { class: "tile", "aria-hidden": "true", "{profile.initials}" }
+                div { strong { "{profile.name}" } small { "Demo profile" } }
             }
         }
         section {
