@@ -15,7 +15,12 @@ enum Step {
 }
 
 #[component]
-pub fn Scan(service: MockService, balance: u64, on_recorded: EventHandler<()>) -> Element {
+pub fn Scan(
+    service: MockService,
+    balance: u64,
+    on_recorded: EventHandler<()>,
+    on_view_activity: EventHandler<String>,
+) -> Element {
     let mut step = use_signal(|| Step::Camera);
     let mut amount = use_signal(String::new);
     let mut error = use_signal(|| None::<&'static str>);
@@ -115,7 +120,10 @@ pub fn Scan(service: MockService, balance: u64, on_recorded: EventHandler<()>) -
                         p { "{money(transaction.paise)} · {transaction.name}" }
                         p { "Added to demo activity. No money moved." }
                     }
-                    Action { label: "Start another simulation", on_press: move |_| { amount.set(String::new()); step.set(Step::Camera); } }
+                    div { class: "actions",
+                        Action { label: "View in Activity", primary: true, on_press: move |_| on_view_activity.call(transaction.id.clone()) }
+                        Action { label: "Start another simulation", on_press: move |_| { amount.set(String::new()); step.set(Step::Camera); } }
+                    }
                 }
             },
         }
