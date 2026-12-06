@@ -13,6 +13,14 @@ pub fn Activity(
     let mut query = use_signal(|| receipt_reference.clone().unwrap_or_default());
     let mut selected_receipt = use_signal(|| receipt_reference);
     let mut filter = use_signal(|| None::<Direction>);
+
+    if transactions.is_empty() {
+        return rsx! {
+            h1 { "Activity" }
+            StateMessage { title: "No transactions yet", message: "Simulated payments will appear here." }
+        };
+    }
+
     let normalized = query().trim().to_lowercase();
     let selected = selected_receipt();
     let direction_filter = filter();

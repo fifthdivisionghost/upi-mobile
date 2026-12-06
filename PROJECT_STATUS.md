@@ -17,7 +17,7 @@ cargo check --locked --features mobile
 cargo build --locked --features web --target wasm32-unknown-unknown
 ```
 
-The checks above passed on this Mac. Four Rust tests cover paise handling, rejected payments, local balance updates, and rendering both data and an error from an alternate preview service. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
+The checks above passed on this Mac. Six Rust tests cover paise handling, rejected payments, local balance updates, alternate service data and errors, and the two Activity empty states. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
 
 `dx build --web --locked` also passed. A browser smoke test covered all four tabs, invalid amount feedback, the review dialog and receipt, transaction search, filters and details, the updated Home balance and the theme preference. At 390 × 844 CSS pixels, Home had no horizontal overflow and the bottom navigation stayed within the viewport.
 
@@ -39,4 +39,4 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 2. Install [full Xcode and an iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Select full Xcode as the developer directory. Confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
 3. On each platform, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
 
-For build validation on GitHub, run **Native build validation** from the Actions tab once the workflow is on the default branch. Select Android first, then iOS. The manual workflow uses hosted macOS runner minutes. Passing build jobs still leave the interactive emulator checks above.
+**Native build validation** is active on GitHub. Confirm included Actions usage or a spending cap before starting the Android job, then repeat for iOS. The workflow uses hosted macOS runner minutes. A passing build still leaves the interactive emulator checks above.
