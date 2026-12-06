@@ -17,7 +17,7 @@ cargo check --locked --features mobile
 cargo build --locked --features web --target wasm32-unknown-unknown
 ```
 
-The checks above passed on this Mac. Four Rust tests cover paise handling, rejected payments, local balance updates, and rendering both data and an error from an alternate preview service. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
+The checks above passed on this Mac. Six Rust tests cover paise handling, rejected payments, local balance updates, alternate service data and errors, and the two Activity empty states. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
 
 `dx build --web --locked` also passed. A browser smoke test covered all four tabs, invalid amount feedback, the review dialog and receipt, transaction search, filters and details, the updated Home balance and the theme preference. At 390 × 844 CSS pixels, Home had no horizontal overflow and the bottom navigation stayed within the viewport.
 

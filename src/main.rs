@@ -237,4 +237,37 @@ mod tests {
                 .any(|value| value == "Alternate preview is offline.")
         );
     }
+
+    #[test]
+    fn activity_without_transactions_explains_the_empty_history() {
+        let rendered = rendered_text(|| {
+            rsx! {
+                Activity { transactions: Vec::new(), receipt_reference: None }
+            }
+        });
+        assert!(rendered.iter().any(|value| value == "No transactions yet"));
+    }
+
+    #[test]
+    fn activity_with_an_unmatched_reference_suggests_changing_the_search() {
+        let rendered = rendered_text(|| {
+            rsx! {
+                Activity {
+                    transactions: vec![Transaction {
+                        id: "DEMO-1".into(),
+                        name: "Example Demo".into(),
+                        note: "Test fixture".into(),
+                        paise: 100,
+                        direction: service::Direction::Outgoing,
+                    }],
+                    receipt_reference: Some("DEMO-UNKNOWN".into()),
+                }
+            }
+        });
+        assert!(
+            rendered
+                .iter()
+                .any(|value| value == "No matching transactions")
+        );
+    }
 }
