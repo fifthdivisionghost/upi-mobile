@@ -73,6 +73,10 @@ summary::-webkit-details-marker { display: none; }
 .chevron { color: var(--muted); font-size: 1.2rem; }
 details[open] .chevron { transform: rotate(90deg); }
 .transaction-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: .875rem; margin: 0 0 12px; }
+@media (max-width: 360px) {
+  .transaction-details { grid-template-columns: minmax(0, 1fr); }
+  .transaction-details dd + dt { margin-top: 8px; }
+}
 dt { color: var(--muted); }
 dd { margin: 0; overflow-wrap: anywhere; }
 nav { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
