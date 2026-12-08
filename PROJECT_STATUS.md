@@ -6,7 +6,7 @@ Milestones 0–9: scaffolded the Rust project and design system, then implemente
 
 ## Checks
 
-With Rust 1.98.0 and Dioxus 0.7.10:
+The baseline checks below passed with Rust 1.98.0 and Dioxus 0.7.10:
 
 ```sh
 cargo fmt --check
@@ -25,6 +25,8 @@ The keyboard pass verified focus after tab changes and at the recipient, review,
 
 The receipt shortcut was checked in the browser with a ₹12.50 simulation. Activity showed the exact demo reference as a single expanded result, and clearing the search restored the complete list.
 
+With Dioxus 0.8.0-alpha.4, formatting, compilation, all six Rust tests, Clippy, workflow lint, and the Android, iOS simulator, and web builds passed. The iOS SDK requires UIKit scene support, which this prerelease supplies via Tao 0.37.3.
+
 ## Active and pending
 
 - Milestone 10: Rust targets installed for Android arm64, iOS arm64 devices, and the iOS arm64 simulator.
@@ -32,13 +34,13 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 - Android smoke test passed for all four tabs, rejecting an empty amount, entering ₹12.50 with the Android keyboard, and opening receipt DEMO-105 in Activity. The matching row was labeled simulated and Home changed from ₹24,850.60 to ₹24,838.10. The demo balance reset on app restart. Incoming filtering, empty search, and both preferences worked. The app requested no camera permission. The navigation fit inside the screen with and without the keyboard.
 - Android accessibility inspection confirmed settings labels and checked states in the WebView tree. TalkBack hardware swipes and double-taps navigated from Home through the ₹12.50 simulation and into Activity, reaching its matching demo reference. Spoken announcements still need a listening check.
 - At 320 dp and 150% Android font scale, all four tabs remained usable. The Activity search hint fit, transaction labels and values stacked without splitting words, and scrolling kept the Scan action reachable above the navigation.
-- iOS: The arm64 build from `dx build --ios --target aarch64-apple-ios-sim --locked` installed on an iPhone 17 simulator with iOS 27.2. At launch, UIKit terminated the app before Home appeared. The crash report shows `EXC_BREAKPOINT (SIGTRAP)` in `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. See the [iOS 27 SDK requirement](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle) and [startup issue #21](https://github.com/fifthdivisionghost/upi-mobile/issues/21).
+- iOS: With Dioxus 0.7.10, UIKit terminated the app during startup with `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`. With Dioxus 0.8.0-alpha.4 and the scene manifest, the arm64 simulator bundle installed and rendered Home on two launches on an iPhone 17 running iOS 27.2. The second launch still showed a blank screen at the 12-second capture before Home appeared. The interactive demo and screen reader checks remain pending. See [startup issue #21](https://github.com/fifthdivisionghost/upi-mobile/issues/21).
 - Milestone 11: complete the iOS smoke test, the Android spoken-feedback check, and the iOS screen reader check.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. In an isolated checkout, test [Dioxus 0.8.0-alpha.4](https://github.com/DioxusLabs/dioxus/releases/tag/v0.8.0-alpha.4) with the UIKit scene configuration supported by its Tao dependency. Build with the iOS 27.2 SDK, install with `xcrun simctl install`, and confirm Home stays visible before proposing a dependency update. Track results in [issue #21](https://github.com/fifthdivisionghost/upi-mobile/issues/21) and follow the [upstream Dioxus issue](https://github.com/DioxusLabs/dioxus/issues/5853).
+1. Install the Android APK built with Dioxus 0.8.0-alpha.4 on the API 35 emulator and rerun the four-tab and ₹12.50 demo smoke test before merging the framework update.
 2. On iOS, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
 3. Listen to the Android TalkBack announcements during the demo flow. Verify iOS accessibility with Accessibility Inspector and repeat the screen reader flow with VoiceOver on a supported iPhone.
 

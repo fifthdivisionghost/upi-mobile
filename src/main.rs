@@ -165,7 +165,7 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use dioxus::dioxus_core::Mutation;
+    use dioxus::dioxus_vdom::Mutation;
     use service::{Account, PreviewProfile, Recipient, Transaction};
 
     #[derive(Clone)]
@@ -212,9 +212,7 @@ mod tests {
             .edits
             .into_iter()
             .filter_map(|edit| match edit {
-                Mutation::CreateTextNode { value, .. } | Mutation::SetText { value, .. } => {
-                    Some(value)
-                }
+                Mutation::CreateText { value, .. } | Mutation::SetText { value, .. } => Some(value),
                 _ => None,
             })
             .collect()

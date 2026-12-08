@@ -10,3 +10,12 @@ identifier = "com.fifthdivisionghost.upipreview"
 
 [android]
 compile_sdk = 35
+
+# iOS 27 requires scene adoption. Tao provides the scene delegate in Rust.
+[ios.plist.UIApplicationSceneManifest]
+UIApplicationSupportsMultipleScenes = false
+
+[[ios.plist.UIApplicationSceneManifest.UISceneConfigurations.UIWindowSceneSessionRoleApplication]]
+UISceneConfigurationName = "Default"
+UISceneClassName = "UIWindowScene"
+UISceneDelegateClassName = "TaoSceneDelegate"
