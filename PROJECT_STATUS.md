@@ -38,7 +38,7 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 
 ## Next exact action
 
-1. Check whether a Dioxus release compatible with this project supports UIKit scenes. Build the candidate with the iOS 27.2 SDK, install it with `xcrun simctl install`, and confirm Home stays visible. Track results in [issue #21](https://github.com/fifthdivisionghost/upi-mobile/issues/21).
+1. In an isolated checkout, test [Dioxus 0.8.0-alpha.4](https://github.com/DioxusLabs/dioxus/releases/tag/v0.8.0-alpha.4) with the UIKit scene configuration supported by its Tao dependency. Build with the iOS 27.2 SDK, install with `xcrun simctl install`, and confirm Home stays visible before proposing a dependency update. Track results in [issue #21](https://github.com/fifthdivisionghost/upi-mobile/issues/21) and follow the [upstream Dioxus issue](https://github.com/DioxusLabs/dioxus/issues/5853).
 2. On iOS, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
 3. Listen to the Android TalkBack announcements during the demo flow. Verify iOS accessibility with Accessibility Inspector and repeat the screen reader flow with VoiceOver on a supported iPhone.
 
