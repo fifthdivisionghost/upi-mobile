@@ -43,7 +43,7 @@ pub fn Activity(
         label { class: "field",
             "Search transactions"
             input {
-                r#type: "search", value: "{query}", placeholder: "Name or demo reference",
+                r#type: "search", value: "{query}", placeholder: "Name or reference",
                 oninput: move |event| {
                     query.set(event.value());
                     selected_receipt.set(None);
