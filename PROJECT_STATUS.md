@@ -28,16 +28,18 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 ## Active and pending
 
 - Milestone 10: Rust targets installed for Android arm64, iOS arm64 devices, and the iOS arm64 simulator.
-- Android: Platform 35, Build Tools 35, NDK 29, platform tools, and JDK 17 are installed. `dx build --android --target aarch64-linux-android --locked` succeeded locally. Android build tools verified the debug APK signature and the arm64 native library. Emulator interaction is pending.
+- Android: `dx build --android --target aarch64-linux-android --locked` succeeded locally with SDK 35, NDK 29, and JDK 17. Android build tools verified the debug APK signature and arm64 library. The APK installed and ran on a Pixel 6 API 35 arm64 emulator.
+- Android smoke test passed for all four tabs, rejecting an empty amount, entering ₹12.50 with the Android keyboard, and opening receipt DEMO-105 in Activity. The matching row was labeled simulated and Home changed from ₹24,850.60 to ₹24,838.10. The demo balance reset on app restart. Incoming filtering, empty search, and both preferences worked. The app requested no camera permission. The navigation fit inside the screen with and without the keyboard.
+- Android accessibility inspection confirmed the settings' labels and checked states in the WebView accessibility tree. An interactive TalkBack pass is still pending.
 - iOS: `dx build --ios` and the simulator Cargo check reached compilation. Both stopped when `xcrun` could not locate the `iphonesimulator` SDK. Full Xcode and an iOS Simulator runtime are pending.
-- Milestone 11: review layout, accessibility, navigation, and payment simulation on both platforms after the builds work.
+- Milestone 11: complete the iOS smoke test and interactive screen reader checks.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. Finish installing the API 35 arm64 emulator image, create and boot an arm64 virtual device, then install the built APK at `target/dx/upi-mobile/debug/android/app/app/build/outputs/apk/debug/app-debug.apk` with `adb -e install -r`. Run the smoke test below. [Android SDK setup](https://developer.android.com/tools/sdkmanager)
-2. Install [full Xcode and an iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Select full Xcode as the developer directory. Confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
-3. On each platform, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
+1. Install [full Xcode and an iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Select full Xcode as the developer directory. Confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
+2. On iOS, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
+3. Repeat the navigation and payment flow with TalkBack on Android and VoiceOver on iOS.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
@@ -51,4 +53,4 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 dx build --android --target aarch64-linux-android --locked
 ```
 
-**Native build validation** is active on GitHub. Confirm included Actions usage or a spending cap before starting the Android job, then repeat for iOS. The workflow uses hosted macOS runner minutes. A passing build still leaves the interactive emulator checks above.
+**Native build validation** is active on GitHub as an alternate build path. Confirm included Actions usage or a spending cap before using the hosted macOS runner. The workflow verifies packaging. Run interactive checks separately.
