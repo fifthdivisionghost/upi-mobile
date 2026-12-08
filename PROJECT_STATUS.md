@@ -32,13 +32,13 @@ The receipt shortcut was checked in the browser with a ₹12.50 simulation. Acti
 - Android smoke test passed for all four tabs, rejecting an empty amount, entering ₹12.50 with the Android keyboard, and opening receipt DEMO-105 in Activity. The matching row was labeled simulated and Home changed from ₹24,850.60 to ₹24,838.10. The demo balance reset on app restart. Incoming filtering, empty search, and both preferences worked. The app requested no camera permission. The navigation fit inside the screen with and without the keyboard.
 - Android accessibility inspection confirmed the settings' labels and checked states in the WebView accessibility tree. An interactive TalkBack pass is still pending.
 - At 320 dp and 150% Android font scale, all four tabs remained usable. The shortened Activity search hint fit, and scrolling kept the Scan action reachable above the navigation. TalkBack started and showed a focus indicator, but the full gesture and spoken-feedback check remains open.
-- iOS: `dx build --ios` and the simulator Cargo check reached compilation. Both stopped when `xcrun` could not locate the `iphonesimulator` SDK. Full Xcode and an iOS Simulator runtime are pending.
+- iOS: Xcode 27.2 is installed. Its first-launch license agreement is open, and the command-line check reports that the agreement has yet to be accepted. The simulator runtime and native build are still pending.
 - Milestone 11: complete the iOS smoke test and interactive screen reader checks.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. Install [full Xcode and an iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Select full Xcode as the developer directory. Confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
+1. Review the Xcode and Apple SDKs Agreement in the open Xcode window. If you agree, complete first launch and any administrator prompts. Install an [iOS Simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators). Use full Xcode as the developer directory, confirm `xcrun --sdk iphonesimulator --show-sdk-path`, then run `dx build --ios` and `dx serve --ios` with the simulator running.
 2. On iOS, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
 3. Repeat the navigation and payment flow with TalkBack on Android and VoiceOver on iOS.
 
