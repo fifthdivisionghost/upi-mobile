@@ -1,0 +1,15 @@
+[application]
+name = "upi-mobile"
+default_platform = "ios"
+
+[bundle]
+identifier = "com.fifthdivisionghost.upipreview"
+
+# UIKit requires scene adoption when building against the iOS 27 SDK.
+[ios.plist.UIApplicationSceneManifest]
+UIApplicationSupportsMultipleScenes = false
+
+[[ios.plist.UIApplicationSceneManifest.UISceneConfigurations.UIWindowSceneSessionRoleApplication]]
+UISceneConfigurationName = "Default"
+UISceneClassName = "UIWindowScene"
+UISceneDelegateClassName = "TaoSceneDelegate"

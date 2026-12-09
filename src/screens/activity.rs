@@ -40,28 +40,30 @@ pub fn Activity(
 
     rsx! {
         h1 { "Activity" }
-        label { class: "field",
-            "Search transactions"
-            input {
-                r#type: "search", value: "{query}", placeholder: "Name or reference",
-                oninput: move |event| {
-                    query.set(event.value());
-                    selected_receipt.set(None);
+        Panel {
+            label { class: "field",
+                "Search transactions"
+                input {
+                    r#type: "search", value: "{query}", placeholder: "Name or reference",
+                    oninput: move |event| {
+                        query.set(event.value());
+                        selected_receipt.set(None);
+                    }
                 }
             }
-        }
-        if !normalized.is_empty() {
-            Action { label: "Clear search", on_press: move |_| {
-                query.set(String::new());
-                selected_receipt.set(None);
-            } }
-        }
-        div { class: "filters", role: "group", "aria-label": "Transaction direction",
-            for (label, direction) in [("All", None), ("Incoming", Some(Direction::Incoming)), ("Outgoing", Some(Direction::Outgoing))] {
-                button {
-                    key: "{label}", r#type: "button",
-                    "aria-pressed": if filter() == direction { "true" } else { "false" },
-                    onclick: move |_| filter.set(direction), "{label}"
+            if !normalized.is_empty() {
+                Action { label: "Clear search", on_press: move |_| {
+                    query.set(String::new());
+                    selected_receipt.set(None);
+                } }
+            }
+            div { class: "filters", role: "group", "aria-label": "Transaction direction",
+                for (label, direction) in [("All", None), ("Incoming", Some(Direction::Incoming)), ("Outgoing", Some(Direction::Outgoing))] {
+                    button {
+                        key: "{label}", r#type: "button",
+                        "aria-pressed": if filter() == direction { "true" } else { "false" },
+                        onclick: move |_| filter.set(direction), "{label}"
+                    }
                 }
             }
         }

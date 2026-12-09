@@ -17,15 +17,18 @@ pub fn Home(
     rsx! {
         h1 { "Hello, {first_name}." }
         section { class: "balance", "aria-label": "Demo account",
-            span { "Demo balance" }
+            span { class: "balance-label", "Demo balance" }
             strong { class: "balance-value", "{balance}" }
-            small { "Demo account · {account.reference}" }
+            div { class: "balance-account",
+                small { "Demo account" }
+                small { class: "balance-reference", "{account.reference}" }
+            }
         }
-        div { class: "actions",
-            Action { label: "Scan & pay", primary: true, on_press: on_scan }
-            Action { label: "View activity", on_press: on_activity }
+        div { class: "actions home-actions",
+            Action { label: "Scan & pay", primary: true, icon: "▣", on_press: on_scan }
+            Action { label: "View activity", icon: "⇄", on_press: on_activity }
         }
-        section { "aria-label": "Recent activity",
+        section { class: "recent-activity", "aria-label": "Recent activity",
             h2 { "Recent activity" }
             if account.transactions.is_empty() {
                 StateMessage { title: "No transactions yet", message: "Simulated payments will appear here." }

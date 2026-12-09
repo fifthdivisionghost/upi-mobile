@@ -26,12 +26,17 @@ pub fn ReviewDialog(title: &'static str, children: Element) -> Element {
 pub fn Action(
     label: &'static str,
     #[props(default)] primary: bool,
+    icon: Option<&'static str>,
     on_press: EventHandler<()>,
 ) -> Element {
     rsx! {
         button {
             r#type: "button", class: if primary { "button primary" } else { "button" },
-            onclick: move |_| on_press.call(()), "{label}"
+            onclick: move |_| on_press.call(()),
+            if let Some(icon) = icon {
+                span { class: "action-icon", "aria-hidden": "true", "{icon}" }
+            }
+            "{label}"
         }
     }
 }

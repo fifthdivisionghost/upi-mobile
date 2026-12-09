@@ -1,0 +1,21 @@
+[package]
+name = "upi-mobile"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "upi-mobile"
+path = "../../src/main.rs"
+# The root package runs the shared application's Rust test suite.
+test = false
+
+[dependencies]
+dioxus = { version = "=0.8.0-alpha.4", default-features = false, features = ["minimal", "document"] }
+
+[features]
+mobile = ["dioxus/mobile"]
+
+[lints.rust]
+# The shared Rust source also contains the root package's web entry point.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("web"))'] }

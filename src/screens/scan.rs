@@ -113,10 +113,16 @@ pub fn Scan(
             },
             Step::Result(transaction) => rsx! {
                 Panel {
-                    div { role: "status",
+                    div { class: "receipt-status", role: "status",
                         small { "Demo receipt · {transaction.id}" }
-                        h2 { tabindex: "-1", onmounted: focus_on_mount, "Simulation complete" }
-                        p { "{money(transaction.paise)} · {transaction.name}" }
+                        h2 { tabindex: "-1", onmounted: focus_on_mount,
+                            span { class: "receipt-check", "aria-hidden": "true", "✓" }
+                            "Simulation complete"
+                        }
+                        p { class: "receipt-summary",
+                            strong { "{money(transaction.paise)}" }
+                            " · {transaction.name}"
+                        }
                         p { "Added to demo activity. No money moved." }
                     }
                     div { class: "actions",
