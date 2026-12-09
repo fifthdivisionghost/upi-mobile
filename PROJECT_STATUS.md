@@ -25,11 +25,13 @@ The keyboard pass verified focus after tab changes and at the recipient, review,
 
 The receipt shortcut was checked in the browser with a ₹12.50 simulation. Activity showed the exact demo reference as a single expanded result, and clearing the search restored the complete list.
 
-## Home visual polish
+## Mobile visual polish
 
-The dashboard uses a distinct balance card, a separated demo account reference, a stronger Scan action, and more space above recent activity. Formatting, Rust checks, all six tests, Clippy, and the Android and web builds passed with Dioxus 0.7.10. On Android 15, all four tabs and the ₹12.50 demo flow passed, and Home rendered in both themes. The 320 dp layout at 150% font scale showed both shortcuts without clipping. Home also rendered on the iPhone 17 simulator with the separate iOS 27 test build.
+Home uses a distinct balance card, a separated demo account reference, and a stronger Scan action. Activity groups search and filters and separates expanded transaction details. Scan gives the fictional receipt a clearer amount and confirmation, and Profile uses visible toggles with native checkbox semantics.
 
-Next, compare the updated Home and Activity screens on a phone and carry the spacing and heading treatment across the remaining screens. Track the visual pass in [issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24).
+Formatting, Rust checks, all six tests, Clippy, and the Android and web builds passed with Dioxus 0.7.10. On Android 15, the four tabs, Activity filters and empty search, theme switch, and ₹12.50 demo flow passed. At 320 dp and 150% font scale, both Home shortcuts, the Activity search hint, and the expanded transaction details stayed readable. The iPhone 17 simulator rendered the polished Home and Activity screens using the separate iOS 27 compatibility build, including the incoming filter and expanded details.
+
+Next, verify TalkBack announcements for the updated Profile preference controls and Activity filter group. Keep the iOS framework upgrade in draft until the Android mounted-event regression can be fixed without dropping focus handling. [UI polish issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24) · [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
 
 ## Active and pending
 

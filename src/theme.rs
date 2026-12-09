@@ -78,7 +78,8 @@ button, summary, input[type="checkbox"] { cursor: pointer; }
 button:disabled { cursor: default; opacity: .65; }
 .button, .filters button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); background: var(--surface); font-weight: 650; }
 .primary { background: var(--accent); color: var(--ink); border-color: transparent; }
-.filters button { font-size: .875rem; padding-inline: 12px; }
+.filters { gap: 4px; padding: 4px; background: var(--canvas); border: 1px solid var(--border); border-radius: 16px; }
+.filters button { flex: 1 1 auto; font-size: .875rem; padding-inline: 8px; background: transparent; border-color: transparent; }
 .filters button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 main:focus-visible { outline-offset: -2px; }
@@ -95,7 +96,10 @@ summary::-webkit-details-marker { display: none; }
 .positive { color: var(--accent); }
 .chevron { color: var(--muted); font-size: 1.2rem; }
 details[open] .chevron { transform: rotate(90deg); }
-.transaction-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: .875rem; margin: 0 0 12px; }
+.transaction-details {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: .875rem;
+  margin: 0 0 12px; padding: 12px; background: var(--canvas); border-radius: 12px;
+}
 @media (max-width: 360px) {
   .transaction-details { grid-template-columns: minmax(0, 1fr); }
   .transaction-details dd + dt { margin-top: 8px; }
@@ -110,11 +114,42 @@ nav button[aria-current="page"] { background: var(--tint); color: var(--accent);
 .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-.viewfinder { display: grid; place-items: center; min-height: 136px; border: 1px dashed var(--border); border-radius: 16px; background: var(--canvas); color: var(--muted); font-size: 2.25rem; }
+.viewfinder {
+  position: relative; display: grid; place-items: center; min-height: 136px; border: 1px dashed var(--border);
+  border-radius: 16px; background: radial-gradient(ellipse at center, var(--tint), transparent 72%), var(--canvas);
+  color: var(--accent); font-size: 2.25rem;
+}
+.viewfinder::before, .viewfinder::after {
+  content: ""; position: absolute; width: 24px; height: 24px; border: 0 solid var(--accent); opacity: .55;
+}
+.viewfinder::before { inset: 16px auto auto 16px; border-width: 2px 0 0 2px; border-top-left-radius: 8px; }
+.viewfinder::after { inset: auto 16px 16px auto; border-width: 0 2px 2px 0; border-bottom-right-radius: 8px; }
+.receipt-status h2 { display: flex; align-items: center; gap: 8px; margin-block: 8px 12px; }
+.receipt-check {
+  display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%;
+  color: var(--accent); background: var(--tint);
+}
+.receipt-summary { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.receipt-summary strong { color: var(--text); font-variant-numeric: tabular-nums; }
 .error { color: var(--error); }
 .identity, .preference { display: flex; align-items: center; gap: 12px; }
+.identity .tile {
+  flex-basis: 48px; width: 48px; height: 48px; border-radius: 16px; border: 1px solid var(--border);
+  font-size: 1.125rem;
+}
 .preference { justify-content: space-between; min-height: 48px; cursor: pointer; }
-.preference input { width: 20px; height: 20px; accent-color: var(--accent); }
+.preference input {
+  appearance: none; width: 40px; height: 24px; flex: 0 0 40px; margin: 0;
+  border: 1px solid var(--border); border-radius: 99px;
+  background: radial-gradient(circle at 11px 50%, var(--muted) 0 6px, transparent 7px), var(--canvas);
+}
+.preference input:checked {
+  border-color: var(--accent);
+  background: radial-gradient(circle at calc(100% - 11px) 50%, var(--ink) 0 6px, transparent 7px), var(--accent);
+}
+@media (forced-colors: active) {
+  .preference input { appearance: auto; }
+}
 .info summary { padding-block: 12px; min-height: 44px; font-weight: 650; }
 .info p { padding-bottom: 12px; }
 "#;
