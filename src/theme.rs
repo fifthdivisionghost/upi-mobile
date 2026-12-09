@@ -45,11 +45,34 @@ small { display: block; font-size: .8rem; }
 .panel, .balance { border: 1px solid var(--border); border-radius: 20px; padding: 16px; background: var(--surface); }
 .panel > * + * { margin-top: 12px; }
 .review-dialog { position: static; width: 100%; margin-inline: 0; color: inherit; }
-.balance { padding: 24px; background: linear-gradient(135deg, var(--tint), var(--surface)); }
-.balance-value { display: block; font-size: clamp(1.9rem, 9vw, 3.2rem); letter-spacing: -.05em; line-height: 1.2; margin-block: 8px 12px; }
+.balance {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: radial-gradient(ellipse at top right, var(--tint), transparent 72%), var(--surface);
+}
+.balance::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset-block-start: -96px; inset-inline-end: -72px; width: 192px; height: 192px;
+  border-radius: 50%; border: 1px solid var(--accent); opacity: .16;
+  box-shadow: 0 0 0 16px var(--tint), 0 0 0 17px var(--accent), 0 0 0 32px var(--tint), 0 0 0 33px var(--accent);
+}
+.balance-label { display: block; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.balance-value {
+  display: block; font-size: clamp(1.8rem, 9vw, 3.2rem); letter-spacing: -.055em;
+  line-height: 1.12; margin-block: 8px 16px; overflow-wrap: anywhere;
+}
+.balance-account {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  border-top: 1px solid var(--border); padding-top: 12px;
+}
+.balance-reference { color: var(--text); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .balance-value, .amount { font-variant-numeric: tabular-nums; }
 .actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions > * { flex: 1 1 auto; }
+.home-actions > .button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 52px; padding-inline: 12px; }
+.home-actions > .primary { flex-grow: 2; }
+.action-icon { flex: none; line-height: 1; font-size: 1.125rem; }
+.recent-activity { margin-top: 24px; }
+.recent-activity > h2 { margin-bottom: 12px; }
 button, input { font: inherit; }
 button, summary, input[type="checkbox"] { cursor: pointer; }
 button:disabled { cursor: default; opacity: .65; }

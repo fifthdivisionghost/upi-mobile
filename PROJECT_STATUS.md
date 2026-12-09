@@ -25,6 +25,12 @@ The keyboard pass verified focus after tab changes and at the recipient, review,
 
 The receipt shortcut was checked in the browser with a ₹12.50 simulation. Activity showed the exact demo reference as a single expanded result, and clearing the search restored the complete list.
 
+## Home visual polish
+
+The dashboard uses a distinct balance card, a separated demo account reference, a stronger Scan action, and more space above recent activity. Formatting, Rust checks, all six tests, Clippy, and the Android and web builds passed with Dioxus 0.7.10. On Android 15, all four tabs and the ₹12.50 demo flow passed, and Home rendered in both themes. The 320 dp layout at 150% font scale showed both shortcuts without clipping. Home also rendered on the iPhone 17 simulator with the separate iOS 27 test build.
+
+Next, compare the updated Home and Activity screens on a phone and carry the spacing and heading treatment across the remaining screens. Track the visual pass in [issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24).
+
 ## Active and pending
 
 - Milestone 10: Rust targets installed for Android arm64, iOS arm64 devices, and the iOS arm64 simulator.
