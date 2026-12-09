@@ -4,6 +4,8 @@
 
 Milestones 0–9: scaffolded the Rust project and design system, then implemented the shell, Home, Activity, Scan & pay, Profile, shared components and in-memory services. Payment simulation updates the demo balance and Activity in the same session. The design uses safe-area padding, responsive sizing and reduced-motion styling.
 
+The mobile UI polish pass covers all four tabs, both themes, narrow layouts, and Android TalkBack feedback. [PR #25](https://github.com/fifthdivisionghost/upi-mobile/pull/25)
+
 ## Checks
 
 With Rust 1.98.0 and Dioxus 0.7.10:
@@ -31,7 +33,7 @@ Home uses a distinct balance card, a separated demo account reference, and a str
 
 Formatting, Rust checks, all six tests, Clippy, and the Android and web builds passed with Dioxus 0.7.10. On Android 15, the four tabs, Activity filters and empty search, theme switch, and ₹12.50 demo flow passed. At 320 dp and 150% font scale, both Home shortcuts, the Activity search hint, and the expanded transaction details stayed readable. The iPhone 17 simulator rendered the polished Home and Activity screens using the separate iOS 27 compatibility build, including the incoming filter and expanded details.
 
-Next, verify TalkBack announcements for the updated Profile preference controls and Activity filter group. Keep the iOS framework upgrade in draft until the Android mounted-event regression can be fixed without dropping focus handling. [UI polish issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24) · [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
+On Android 15, TalkBack's speech captions identified both Profile preferences and showed their checked and unchecked states. Hardware touch exploration and double-taps activated Activity filters. Captions showed the selected state, and Incoming and Outgoing returned only their matching simulated transactions. The emulator ran without audio output, so this check used the text sent to speech synthesis. [UI polish issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24)
 
 ## Active and pending
 
@@ -40,15 +42,14 @@ Next, verify TalkBack announcements for the updated Profile preference controls 
 - Android smoke test passed for all four tabs, rejecting an empty amount, entering ₹12.50 with the Android keyboard, and opening receipt DEMO-105 in Activity. The matching row was labeled simulated and Home changed from ₹24,850.60 to ₹24,838.10. The demo balance reset on app restart. Incoming filtering, empty search, and both preferences worked. The app requested no camera permission. The navigation fit inside the screen with and without the keyboard.
 - Android accessibility inspection confirmed settings labels and checked states in the WebView tree. TalkBack hardware swipes and double-taps navigated from Home through the ₹12.50 simulation and into Activity, reaching its matching demo reference. Spoken announcements still need a listening check.
 - At 320 dp and 150% Android font scale, all four tabs remained usable. The Activity search hint fit, transaction labels and values stacked without splitting words, and scrolling kept the Scan action reachable above the navigation.
-- iOS: Xcode 27.2 first-launch setup cleared and `dx build --ios --target aarch64-apple-ios-sim --locked` produced an arm64 iOS Simulator app. The iOS 27.2 runtime download is in progress. The app has yet to be installed or run in Simulator.
-- Milestone 11: complete the iOS smoke test, the Android spoken-feedback check, and the iOS screen reader check.
+- iOS: Xcode 27.2 built and installed the arm64 simulator bundle. The baseline on `main` exits at launch on iOS 27.2 because it lacks UIKit scene lifecycle support. The experimental compatibility build passed the full iPhone 17 demo flow, but its framework upgrade causes an Android blank screen when accessibility focus callbacks are mounted. [iOS draft PR #22](https://github.com/fifthdivisionghost/upi-mobile/pull/22) · [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
+- Milestone 11: finish the Android regression check for the iOS compatibility build and verify iOS screen-reader behavior.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. When the [iOS 27.2 simulator runtime](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators) finishes installing, boot an iPhone simulator and install `target/dx/upi-mobile/debug/ios/UpiMobile.app` with `xcrun simctl install`.
-2. On iOS, verify safe areas and all four tabs. Submit an invalid amount, then simulate ₹12.50 with the demo recipient. Confirm no camera prompt, a simulated receipt, a matching Activity result by reference, and a ₹12.50 reduction in the Home demo balance. Check the theme toggle and keyboard layout.
-3. Listen to the Android TalkBack announcements during the demo flow. Verify iOS accessibility with Accessibility Inspector and repeat the screen reader flow with VoiceOver on a supported iPhone.
+1. Test a Dioxus version that supports iOS 27 scenes and preserves mounted-event focus on Android. Install both platform builds and repeat the normal and accessibility smoke tests before merging the compatibility PR. [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
+2. Run Accessibility Inspector on the iOS compatibility build, then verify the demo flow with VoiceOver on a supported iPhone.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
