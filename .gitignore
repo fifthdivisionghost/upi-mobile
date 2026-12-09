@@ -1,2 +1,3 @@
 /target/
+/platforms/ios/target/
 .DS_Store

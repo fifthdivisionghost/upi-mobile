@@ -6,6 +6,8 @@ Milestones 0–9: scaffolded the Rust project and design system, then implemente
 
 The mobile UI polish pass covers all four tabs, both themes, narrow layouts, and Android TalkBack feedback. [PR #25](https://github.com/fifthdivisionghost/upi-mobile/pull/25)
 
+Milestone 10: packaged, installed, and exercised the native demo on Android 15 and iOS 27.2. Both builds validated the ₹12.50 simulation, opened receipt DEMO-105 in Activity, and updated the Home demo balance to ₹24,838.10. [PR #22](https://github.com/fifthdivisionghost/upi-mobile/pull/22)
+
 ## Checks
 
 With Rust 1.98.0 and Dioxus 0.7.10:
@@ -37,19 +39,18 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 
 ## Active and pending
 
-- Milestone 10: Rust targets installed for Android arm64, iOS arm64 devices, and the iOS arm64 simulator.
 - Android: `dx build --android --target aarch64-linux-android --locked` succeeded locally with SDK 35, NDK 29, and JDK 17. Android build tools verified the debug APK signature and arm64 library. The APK installed and ran on a Pixel 6 API 35 arm64 emulator.
 - Android smoke test passed for all four tabs, rejecting an empty amount, entering ₹12.50 with the Android keyboard, and opening receipt DEMO-105 in Activity. The matching row was labeled simulated and Home changed from ₹24,850.60 to ₹24,838.10. The demo balance reset on app restart. Incoming filtering, empty search, and both preferences worked. The app requested no camera permission. The navigation fit inside the screen with and without the keyboard.
 - Android accessibility inspection confirmed settings labels and checked states in the WebView tree. TalkBack hardware swipes and double-taps navigated from Home through the ₹12.50 simulation and into Activity, reaching its matching demo reference. Spoken announcements still need a listening check.
 - At 320 dp and 150% Android font scale, all four tabs remained usable. The Activity search hint fit, transaction labels and values stacked without splitting words, and scrolling kept the Scan action reachable above the navigation.
-- iOS: Xcode 27.2 built and installed the arm64 simulator bundle. The baseline on `main` exits at launch on iOS 27.2 because it lacks UIKit scene lifecycle support. The experimental compatibility build passed the full iPhone 17 demo flow, but its framework upgrade causes an Android blank screen when accessibility focus callbacks are mounted. [iOS draft PR #22](https://github.com/fifthdivisionghost/upi-mobile/pull/22) · [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
-- Milestone 11: finish the Android regression check for the iOS compatibility build and verify iOS screen-reader behavior.
+- iOS: `platforms/ios` uses Dioxus 0.8.0-alpha.4 and a UIKit scene manifest. Android and web retain Dioxus 0.7.10 to avoid the prerelease renderer error. Both packages compile the shared Rust source. Cargo checked both the simulator and physical iPhone arm64 targets. Simulator installation and the complete demo flow passed on an iPhone 17 with iOS 27.2. Device signing and installation have yet to be tested. [Framework issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
+- Milestone 11: finish iOS accessibility review and device verification.
 - Camera permissions and live scans are unavailable. Scan has an explicit demo QR workflow. Settings and payment history reset on restart.
 
 ## Next exact action
 
-1. Test a Dioxus version that supports iOS 27 scenes and preserves mounted-event focus on Android. Install both platform builds and repeat the normal and accessibility smoke tests before merging the compatibility PR. [Android issue #23](https://github.com/fifthdivisionghost/upi-mobile/issues/23)
-2. Run Accessibility Inspector on the iOS compatibility build, then verify the demo flow with VoiceOver on a supported iPhone.
+1. Inspect the iOS app's accessibility labels and focus order in Accessibility Inspector. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
+2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 

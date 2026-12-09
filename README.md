@@ -28,8 +28,10 @@ cargo clippy --locked --all-targets -- -D warnings
 | Platform | Setup | Build |
 | --- | --- | --- |
 | Android arm64 | Rust target `aarch64-linux-android`, JDK 17, Android SDK Platform 35 and NDK 29. Set `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_NDK_HOME`. [Android SDK setup](https://developer.android.com/tools/sdkmanager) | `dx build --android --target aarch64-linux-android --locked` |
-| iOS simulator on Apple silicon | Rust target `aarch64-apple-ios-sim`, full Xcode, and an iOS simulator runtime. [Xcode setup](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators) | `dx build --ios --target aarch64-apple-ios-sim --locked` |
+| iOS simulator on Apple silicon | Rust target `aarch64-apple-ios-sim`, full Xcode, an iOS simulator runtime, and [Dioxus CLI 0.8.0-alpha.4](https://github.com/DioxusLabs/dioxus/releases/tag/v0.8.0-alpha.4). [Xcode setup](https://developer.apple.com/documentation/safari-developer-tools/installing-xcode-and-simulators) | Run `dx build --ios --target aarch64-apple-ios-sim --locked` from `platforms/ios`. |
 
-Use `dx serve --android` with the emulator running. The Android arm64 debug APK passed the demo flow on an Android 15 emulator, and TalkBack identified the Activity filters and Profile preferences. The baseline iOS bundle builds, but iOS 27 requires UIKit scene lifecycle support to open it. The separate iOS compatibility build passed the simulator demo flow and has an Android regression under investigation. [Project status](PROJECT_STATUS.md) · [iOS compatibility PR](https://github.com/fifthdivisionghost/upi-mobile/pull/22)
+Run Android and web commands from the repository root with Dioxus CLI 0.7.10. The package in `platforms/ios` uses the same Rust application with a separate dependency lockfile for the iOS 27 scene lifecycle. Use `dx serve --android` from the root with the Android emulator running, or `dx serve --ios` from `platforms/ios` with the iPhone simulator running.
+
+The full simulated payment flow passed on Android 15 and iOS 27.2. Physical iPhone installation and VoiceOver verification are pending. [Project status](PROJECT_STATUS.md)
 
 The [screen spec](docs/design/MOBILE_SCREEN_SPEC.md) describes the app flow. Follow the [project context](PROJECT_CONTEXT.md) for the issue and pull request workflow.
