@@ -14,6 +14,8 @@ rustup target add wasm32-unknown-unknown
 dx serve --web
 ```
 
+To try the demo, open **Scan → Use demo QR recipient**, enter **₹12.50**, and select **Review simulation → Simulate payment**. Then choose **View in Activity** to see the matching simulated transaction. From a fresh session, Home shows the demo balance drop from ₹24,850.60 to ₹24,838.10.
+
 ## Verify the code
 
 ```sh
