@@ -23,6 +23,8 @@ struct ScanFlow {
     step: Step,
     amount: String,
     error: Option<String>,
+    /// Set when the camera step replaces a later step, whose focused button has just disappeared.
+    returned: bool,
 }
 
 impl Default for ScanFlow {
@@ -31,6 +33,7 @@ impl Default for ScanFlow {
             step: Step::Camera,
             amount: String::new(),
             error: None,
+            returned: false,
         }
     }
 }
@@ -47,6 +50,7 @@ impl ScanFlow {
         if self.step == Step::Amount {
             self.error = None;
             self.step = Step::Camera;
+            self.returned = true;
         }
     }
 
@@ -100,7 +104,10 @@ impl ScanFlow {
 
     fn start_another(&mut self) {
         if matches!(self.step, Step::Result(_)) {
-            *self = Self::default();
+            *self = Self {
+                returned: true,
+                ..Self::default()
+            };
         }
     }
 }
@@ -119,6 +126,7 @@ pub fn Scan(
         step,
         amount,
         error,
+        returned,
     } = flow();
 
     rsx! {
@@ -127,7 +135,16 @@ pub fn Scan(
             Step::Camera => rsx! {
                 Panel {
                     div { class: "viewfinder", "aria-hidden": "true", span { "▣" } }
-                    h2 { "Camera unavailable" }
+                    // On first arrival the tab change focuses `main`; only a return needs its own focus target.
+                    h2 {
+                        tabindex: "-1",
+                        onmounted: move |event| async move {
+                            if returned {
+                                focus_on_mount(event).await;
+                            }
+                        },
+                        "Camera unavailable"
+                    }
                     p { "QR scanning isn’t enabled in this build. Camera permission hasn’t been requested." }
                     Action { label: "Use demo QR recipient", primary: true, on_press: move |_| flow.write().choose_demo_recipient() }
                 }
@@ -163,7 +180,7 @@ pub fn Scan(
             Step::Review(paise) | Step::Submitting(paise) => {
                 let submitting = matches!(step, Step::Submitting(_));
                 rsx! {
-                    ReviewDialog { title: "Review payment",
+                    ReviewDialog { title: "Review payment", on_dismiss: move |_| flow.write().edit_amount(),
                         small { "Simulated payment · {recipient.reference}" }
                         p { class: "receipt-summary",
                             strong { "{money(paise)}" }
@@ -259,7 +276,27 @@ mod tests {
         flow.finish_simulation(Ok(receipt(1_250)));
         assert_eq!(flow.step, Step::Result(receipt(1_250)));
         flow.start_another();
-        assert_eq!(flow, ScanFlow::default());
+        assert_eq!(flow.step, Step::Camera);
+        assert_eq!(flow.amount, "");
+        assert!(flow.returned);
+    }
+
+    #[test]
+    fn only_a_return_to_the_camera_step_is_marked() {
+        let mut flow = ScanFlow::default();
+        assert!(!flow.returned);
+        flow.choose_demo_recipient();
+        flow.back_to_scan();
+        assert_eq!(flow.step, Step::Camera);
+        assert!(flow.returned);
+    }
+
+    #[test]
+    fn dismissing_the_review_keeps_the_entered_amount() {
+        let mut flow = reviewing("5", 10_000);
+        flow.edit_amount();
+        assert_eq!(flow.step, Step::Amount);
+        assert_eq!(flow.amount, "5");
     }
 
     #[test]
