@@ -61,9 +61,10 @@ fn app() -> Element {
 
 fn preview(service: impl PreviewService + Clone + 'static) -> Element {
     let tab = use_signal(|| Tab::Home);
-    let mut receipt_reference = use_signal(|| None::<String>);
+    let receipt_reference = use_signal(|| None::<String>);
     let has_navigated = use_signal(|| false);
     let mut main_element = use_signal(|| None::<std::rc::Rc<MountedData>>);
+    let mut busy = use_signal(|| false);
     let mut light = use_signal(|| false);
     let mut notifications = use_signal(|| false);
     let mut account = use_resource({
@@ -85,16 +86,21 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
     });
     let active = tab();
     let profile = service.profile();
-    let navigate = move |next| {
-        if tab() != next {
-            let mut has_navigated = has_navigated;
-            let mut receipt_reference = receipt_reference;
-            let mut tab = tab;
-            receipt_reference.set(None);
-            has_navigated.set(true);
-            tab.set(next);
+    // Switching tabs and choosing a receipt happen together, so their order cannot matter.
+    let show = move |next: Tab, receipt: Option<String>| {
+        if busy() || (tab() == next && receipt.is_none()) {
+            return;
         }
+        let mut has_navigated = has_navigated;
+        let mut receipt_reference = receipt_reference;
+        let mut tab = tab;
+        receipt_reference.set(receipt);
+        has_navigated.set(true);
+        tab.set(next);
     };
+    let navigate = move |next| show(next, None);
+    // Leaving Scan mid-simulation would drop its result, so navigation waits for it.
+    let navigation_blocked = busy() && active == Tab::Scan;
     rsx! {
         document::Title { "UPI Preview" }
         style { {theme::STYLES} }
@@ -129,17 +135,15 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
                                         let service = service.clone();
                                         Box::pin(async move { service.simulate(paise).await })
                                     },
+                                    on_busy: move |value| busy.set(value),
                                     on_recorded: move |_| account.restart(),
-                                    on_view_activity: move |reference: String| {
-                                        navigate(Tab::Activity);
-                                        receipt_reference.set(Some(reference));
-                                    }
+                                    on_view_activity: move |reference| show(Tab::Activity, Some(reference))
                                 }
                             },
                             Tab::Profile => rsx! {},
                         },
-                        Some(Err(message)) if !account.pending() => rsx! {
-                            StateMessage { title: "Demo data unavailable", message }
+                        Some(Err(error)) if !account.pending() => rsx! {
+                            StateMessage { title: "Demo data unavailable", message: error.message() }
                             Panel { Action { label: "Try again", on_press: move |_| account.restart() } }
                         },
                         _ => rsx! { StateMessage { title: "Loading demo data", message: "Getting your preview ready.", loading: true } }
@@ -151,6 +155,8 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
                     button {
                         key: "{item.label()}",
                         r#type: "button",
+                        // `disabled` is a boolean attribute in every Dioxus renderer; `inert` is not.
+                        disabled: navigation_blocked,
                         "aria-current": if item == active { "page" } else { "false" },
                         onclick: move |_| navigate(item),
                         span { "aria-hidden": "true", "{item.icon()}" }
@@ -166,7 +172,7 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
 mod tests {
     use super::*;
     use dioxus::dioxus_core::Mutation;
-    use service::{Account, PreviewProfile, Recipient, Transaction};
+    use service::{Account, PreviewProfile, Recipient, ServiceError, Transaction};
 
     #[derive(Clone)]
     struct AlternatePreview {
@@ -174,9 +180,9 @@ mod tests {
     }
 
     impl PreviewService for AlternatePreview {
-        async fn account(&self) -> Result<Account, &'static str> {
+        async fn account(&self) -> Result<Account, ServiceError> {
             if self.offline {
-                return Err("Alternate preview is offline.");
+                return Err(ServiceError::new("Alternate preview is offline."));
             }
             Ok(Account {
                 reference: String::from("TEST-42"),
@@ -199,8 +205,10 @@ mod tests {
             }
         }
 
-        async fn simulate(&self, _paise: u64) -> Result<Transaction, &'static str> {
-            Err("Alternate preview does not simulate payments.")
+        async fn simulate(&self, _paise: u64) -> Result<Transaction, ServiceError> {
+            Err(ServiceError::new(
+                "Alternate preview does not simulate payments.",
+            ))
         }
     }
 
