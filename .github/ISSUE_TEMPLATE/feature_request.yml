@@ -1,0 +1,21 @@
+name: Feature idea
+description: Suggest a screen, flow or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app stays a simulation: no backend, real payments, authentication or AI for now.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help with
+      description: The situation or problem, from the point of view of someone using the app.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+    validations:
+      required: true
