@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Android and web package (Dioxus 0.7).
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dioxus:
+        patterns: ["dioxus*"]
+    open-pull-requests-limit: 5
+
+  # iOS package (Dioxus 0.8 prerelease), kept on its own lockfile.
+  - package-ecosystem: cargo
+    directory: /platforms/ios
+    schedule:
+      interval: weekly
+    groups:
+      dioxus:
+        patterns: ["dioxus*"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

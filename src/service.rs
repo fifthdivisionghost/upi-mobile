@@ -1,4 +1,4 @@
-use std::{cell::RefCell, future::Future, pin::Pin, rc::Rc};
+use std::{cell::RefCell, fmt, future::Future, pin::Pin, rc::Rc};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Direction {
@@ -43,17 +43,42 @@ pub struct PreviewProfile {
     pub initials: String,
 }
 
-pub type SimulationFuture = Pin<Box<dyn Future<Output = Result<Transaction, &'static str>>>>;
+/// A message a service returns when it cannot complete a request.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ServiceError(String);
+
+impl ServiceError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self(message.into())
+    }
+
+    pub fn message(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for ServiceError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+pub type SimulationFuture = Pin<Box<dyn Future<Output = Result<Transaction, ServiceError>>>>;
 
 pub trait PreviewService {
-    async fn account(&self) -> Result<Account, &'static str>;
+    async fn account(&self) -> Result<Account, ServiceError>;
     fn profile(&self) -> PreviewProfile;
     fn recipient(&self) -> Recipient;
-    async fn simulate(&self, paise: u64) -> Result<Transaction, &'static str>;
+    async fn simulate(&self, paise: u64) -> Result<Transaction, ServiceError>;
+}
+
+struct MockState {
+    account: Account,
+    next_reference: u32,
 }
 
 #[derive(Clone)]
-pub struct MockService(Rc<RefCell<Account>>);
+pub struct MockService(Rc<RefCell<MockState>>);
 
 impl Default for MockService {
     fn default() -> Self {
@@ -97,17 +122,20 @@ impl Default for MockService {
         })
         .collect();
 
-        Self(Rc::new(RefCell::new(Account {
-            reference: "DEMO-4821".into(),
-            paise: 2_485_060,
-            transactions,
+        Self(Rc::new(RefCell::new(MockState {
+            account: Account {
+                reference: "DEMO-4821".into(),
+                paise: 2_485_060,
+                transactions,
+            },
+            next_reference: 105,
         })))
     }
 }
 
 impl PreviewService for MockService {
-    async fn account(&self) -> Result<Account, &'static str> {
-        Ok(self.0.borrow().clone())
+    async fn account(&self) -> Result<Account, ServiceError> {
+        Ok(self.0.borrow().account.clone())
     }
 
     fn profile(&self) -> PreviewProfile {
@@ -124,21 +152,24 @@ impl PreviewService for MockService {
         }
     }
 
-    async fn simulate(&self, paise: u64) -> Result<Transaction, &'static str> {
-        let mut account = self.0.borrow_mut();
-        if paise == 0 || paise > account.paise {
-            return Err("Enter an amount within the available demo balance.");
+    async fn simulate(&self, paise: u64) -> Result<Transaction, ServiceError> {
+        let mut state = self.0.borrow_mut();
+        if paise == 0 || paise > state.account.paise {
+            return Err(ServiceError::new(
+                "Enter an amount within the available demo balance.",
+            ));
         }
 
         let transaction = Transaction {
-            id: format!("DEMO-{}", 101 + account.transactions.len()),
+            id: format!("DEMO-{}", state.next_reference),
             name: self.recipient().name,
             note: "QR payment simulation".into(),
             paise,
             direction: Direction::Outgoing,
         };
-        account.paise -= paise;
-        account.transactions.insert(0, transaction.clone());
+        state.next_reference += 1;
+        state.account.paise -= paise;
+        state.account.transactions.insert(0, transaction.clone());
         Ok(transaction)
     }
 }
@@ -216,7 +247,8 @@ mod tests {
         assert_eq!(after.paise, before.paise - 100);
         assert_eq!(after.transactions[0], transaction);
         assert_eq!(transaction.direction, Direction::Outgoing);
-        assert!(transaction.id.starts_with("DEMO-"));
+        assert_eq!(transaction.id, "DEMO-105");
+        assert_eq!(ready(service.simulate(50)).unwrap().id, "DEMO-106");
         assert_eq!(ready(MockService::default().account()).unwrap(), before);
     }
 }

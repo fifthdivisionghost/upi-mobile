@@ -44,7 +44,7 @@ pub fn Action(
 #[component]
 pub fn StateMessage(
     title: &'static str,
-    message: &'static str,
+    #[props(into)] message: String,
     #[props(default)] loading: bool,
 ) -> Element {
     rsx! {

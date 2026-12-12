@@ -21,7 +21,7 @@ cargo check --locked --features mobile
 cargo build --locked --features web --target wasm32-unknown-unknown
 ```
 
-The checks above passed on this Mac. Six Rust tests cover paise handling, rejected payments, local balance updates, alternate service data and errors, and the two Activity empty states. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
+The checks above passed on this Mac. Twelve Rust tests cover paise handling, rejected payments, local balance updates and sequential demo references, alternate service data and errors, the two Activity empty states, and the Scan & pay steps: a completed simulation, invalid and over-balance amounts, a repeated Simulate press, a rejected simulation, and a late result. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
 
 The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and the web build on every pull request and push to `main`. It also checks and lints the iOS package against Dioxus 0.8.0-alpha.4 without native features. The mobile-feature builds still need the Native build validation workflow or a local SDK setup.
 
@@ -30,6 +30,14 @@ The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and 
 The keyboard pass verified focus after tab changes and at the recipient, review, and receipt steps. The browser preview had one viewport declaration and no horizontal overflow at 320 × 568. Native zoom and safe areas still need emulator verification.
 
 The receipt shortcut was checked in the browser with a ₹12.50 simulation. Activity showed the exact demo reference as a single expanded result, and clearing the search restored the complete list.
+
+## Milestone 11 stabilization
+
+The Scan & pay steps now live in a `ScanFlow` state machine in `src/screens/scan.rs`, separate from rendering, with unit tests for each transition. Services return an owned `ServiceError`, so a replacement service can report its own messages. The mock service issues demo references from a counter. The bottom navigation is disabled while a simulation is in progress, so leaving Scan cannot drop its result. Changing tabs and opening a receipt in Activity now happen in one step. Dependabot checks both Cargo lockfiles and the GitHub Actions weekly.
+
+On the iPhone 17 simulator with iOS 27.2, the tab navigation, the empty-amount error, the ₹12.50 simulation, receipt DEMO-105 opening expanded in Activity, and the Home balance of ₹24,838.10 all passed. The mock service resolves immediately, so the disabled navigation during a simulation was checked in code and was not observed on screen. Do not use `inert` in RSX: Dioxus does not treat it as a boolean attribute, so `inert: false` renders `inert="false"` and disables the element.
+
+The Activity direction filter was reviewed and left unchanged. With a receipt selected, Incoming correctly shows no matches and offers Clear search.
 
 ## Mobile visual polish
 
@@ -52,7 +60,8 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 ## Next exact action
 
 1. Inspect the iOS app's accessibility labels and focus order in Accessibility Inspector. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
-2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
+2. Repeat the Android 15 smoke test on this branch: tab navigation, the ₹12.50 simulation, and the receipt opening in Activity.
+3. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
