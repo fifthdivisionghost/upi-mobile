@@ -57,7 +57,7 @@ Every text pairing in both themes passed the antislop contrast checker at 5.2:1 
 
 ## Public repository presentation
 
-The README now opens with iPhone 17 simulator screenshots (Home, the ₹450.00 review, receipt DEMO-105, Activity and dark Home in `docs/screenshots`, taken from the main build), a feature list, the design summary, an architecture outline and the CI checks. The project is dual licensed under MIT or Apache-2.0, with `LICENSE-MIT`, `LICENSE-APACHE` and the `license` field in both Cargo manifests. `CONTRIBUTING.md`, `SECURITY.md`, issue forms for bugs and feature ideas, and a pull request template are added. Format, check, 12 tests, Clippy, the iOS package check and YAML parsing passed. Private vulnerability reporting, which `SECURITY.md` points to, is not yet enabled in the repository settings.
+The README now opens with iPhone 17 simulator screenshots (Home, the ₹450.00 review, receipt DEMO-105, Activity and dark Home in `docs/screenshots`, taken from the main build), a feature list, the design summary, an architecture outline and the CI checks. The project is dual licensed under MIT or Apache-2.0, with `LICENSE-MIT`, `LICENSE-APACHE` and the `license` field in both Cargo manifests. `CONTRIBUTING.md`, `SECURITY.md`, issue forms for bugs and feature ideas, and a pull request template are added. Format, check, 12 tests, Clippy, the iOS package check and YAML parsing passed. Private vulnerability reporting, which `SECURITY.md` points to, is not yet enabled in the repository settings. The Rust checks workflow now cancels only superseded pull request runs, so two quick merges no longer leave a cancelled run on main that shows the badge as failing.
 
 ## Mobile visual polish
 
