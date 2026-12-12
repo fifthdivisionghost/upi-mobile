@@ -1,0 +1,52 @@
+name: Rust checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, test, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      # rust-toolchain.toml pins Rust 1.98.0 with rustfmt and clippy.
+      - name: Install project Rust toolchain
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add wasm32-unknown-unknown
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Check
+        run: cargo check --locked
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Web build
+        run: cargo build --locked --features web --target wasm32-unknown-unknown
+
+      # The native mobile renderer needs platform SDKs; Native build validation covers it.
+      - name: iOS package check (Dioxus 0.8 prerelease)
+        run: |
+          cargo check --locked --manifest-path platforms/ios/Cargo.toml
+          cargo clippy --locked --manifest-path platforms/ios/Cargo.toml -- -D warnings
