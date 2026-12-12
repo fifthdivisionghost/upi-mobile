@@ -25,6 +25,8 @@ The checks above passed on this Mac. Twelve Rust tests cover paise handling, rej
 
 The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and the web build on every pull request and push to `main`. It also checks and lints the iOS package against Dioxus 0.8.0-alpha.4 without native features. The mobile-feature builds still need the Native build validation workflow or a local SDK setup.
 
+The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and the web build on every pull request and push to `main`. It also checks and lints the iOS package against Dioxus 0.8.0-alpha.4 without native features. The mobile-feature builds still need the Native build validation workflow or a local SDK setup.
+
 `dx build --web --locked` also passed. A browser smoke test covered all four tabs, invalid amount feedback, the review dialog and receipt, transaction search, filters and details, the updated Home balance and the theme preference. At 390 × 844 CSS pixels, Home had no horizontal overflow and the bottom navigation stayed within the viewport.
 
 The keyboard pass verified focus after tab changes and at the recipient, review, and receipt steps. The browser preview had one viewport declaration and no horizontal overflow at 320 × 568. Native zoom and safe areas still need emulator verification.
