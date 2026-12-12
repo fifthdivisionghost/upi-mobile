@@ -65,7 +65,7 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
     let has_navigated = use_signal(|| false);
     let mut main_element = use_signal(|| None::<std::rc::Rc<MountedData>>);
     let mut busy = use_signal(|| false);
-    let mut light = use_signal(|| false);
+    let mut light = use_signal(|| true);
     let mut notifications = use_signal(|| false);
     let mut account = use_resource({
         let service = service.clone();
@@ -106,7 +106,7 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
         style { {theme::STYLES} }
         div { class: if light() { "shell light" } else { "shell" },
             header { class: "top",
-                span { class: "brand", span { class: "brand-mark", "aria-hidden": "true", "↗" } "UPI Preview" }
+                span { class: "brand", "UPI Preview" }
                 span { class: "badge", "Demo mode" }
             }
             main {

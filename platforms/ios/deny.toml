@@ -1,0 +1,9 @@
+# cargo-deny configuration. CI runs `cargo deny check advisories` for both packages.
+
+[graph]
+# Check the native mobile and web dependencies too, not just the default features.
+all-features = true
+
+[advisories]
+# Fail on unmaintained crates only when this project depends on them directly.
+unmaintained = "workspace"

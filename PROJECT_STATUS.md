@@ -23,7 +23,7 @@ cargo build --locked --features web --target wasm32-unknown-unknown
 
 The checks above passed on this Mac. Twelve Rust tests cover paise handling, rejected payments, local balance updates and sequential demo references, alternate service data and errors, the two Activity empty states, and the Scan & pay steps: a completed simulation, invalid and over-balance amounts, a repeated Simulate press, a rejected simulation, and a late result. The macOS mobile-feature check emits a future compatibility warning from transitive crate `block 0.1.6`.
 
-The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and the web build on every pull request and push to `main`. It also checks and lints the iOS package against Dioxus 0.8.0-alpha.4 without native features. The mobile-feature builds still need the Native build validation workflow or a local SDK setup.
+The **Rust checks** workflow runs formatting, `cargo check`, tests, Clippy, and the web build on every pull request and push to `main`. It also checks and lints the iOS package against Dioxus 0.8.0-alpha.4 without native features. The mobile-feature builds still need the Native build validation workflow or a local SDK setup. A second job runs `cargo deny check advisories` with cargo-deny 0.22.3 for both packages. Each package's `deny.toml` checks all features, so the native and web dependencies are included.
 
 `dx build --web --locked` also passed. A browser smoke test covered all four tabs, invalid amount feedback, the review dialog and receipt, transaction search, filters and details, the updated Home balance and the theme preference. At 390 × 844 CSS pixels, Home had no horizontal overflow and the bottom navigation stayed within the viewport.
 
@@ -37,7 +37,23 @@ The Scan & pay steps now live in a `ScanFlow` state machine in `src/screens/scan
 
 On the iPhone 17 simulator with iOS 27.2, the tab navigation, the empty-amount error, the ₹12.50 simulation, receipt DEMO-105 opening expanded in Activity, and the Home balance of ₹24,838.10 all passed. The mock service resolves immediately, so the disabled navigation during a simulation was checked in code and was not observed on screen. Do not use `inert` in RSX: Dioxus does not treat it as a boolean attribute, so `inert: false` renders `inert="false"` and disables the element.
 
+Dependency advisories: cargo-deny found three `serde_json` 1.0.154 advisories (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659) and a yanked `serde` 1.0.229 in both lockfiles. Both lockfiles now use `serde_json` 1.0.157 and `serde` 1.0.230, and both packages pass the advisory check.
+
+Dioxus 0.7.11 and 0.7.12 are CLI-only releases; the library remains 0.7.10 on crates.io. CLI 0.7.12 built the Android app but reported an error on every build because its version did not match the library's. Keep CLI 0.7.10 with library 0.7.10.
+
+On an Android 15 Pixel 6 emulator (`upi_pixel6_api35`), the tab navigation, the empty-amount error, the ₹12.50 simulation, receipt DEMO-105 opening expanded in Activity, the Home balance of ₹24,838.10, Edit amount keeping 12.50, and Start another simulation clearing the amount all passed. The emulator build used CLI 0.7.12 with library 0.7.10.
+
+Fast input injected by `adb shell input text` sometimes dropped characters from the bound amount field (3 of 7 runs, all on the first launch after install). The amount field now uses `initial_value` instead of a bound `value`, so a render can't overwrite typing. After the change, 5 of 5 runs kept 12.50 on Android, and Edit amount still restores the amount on Android and iOS.
+
+On the iPhone 17 simulator, the amount field twice failed to focus after the app was relaunched over a running copy. Clean installs of both the old and new builds focused on the first tap, so this looks like a simulator quirk rather than an app bug.
+
 The Activity direction filter was reviewed and left unchanged. With a receipt selected, Incoming correctly shows no matches and offers Clear search.
+
+## Paper ledger redesign
+
+The interface now follows the paper ledger direction in `docs/design/MOBILE_DESIGN_BRIEF.md`: light by default with a working dark preference, ink text on warm paper, one vermilion accent kept for each screen's main action, serif figures for money, and dashed receipt rules. The decorative balance rings, glows and gradients and the improvised arrow logo are gone, and the product name is set as text. The review step and the receipt now lead with the amount. Text inputs no longer inherit the label's bold weight, and the Profile information rows use the same chevron as transaction rows. Design work follows the antislop rules (`miqdadbadjuber/anti-slop` 4.1.0, installed as user-level skills).
+
+Every text pairing in both themes passed the antislop contrast checker at 5.2:1 or better, and control edges at 3.4:1 or better. On the iPhone 17 simulator: Home, the camera-unavailable state, the empty-amount error, the ₹12.50 review and receipt DEMO-105, the receipt opening in Activity with its details, the Profile toggles and information rows, and dark mode on Profile and Home (balance ₹24,838.10) all rendered and worked. On the Android 15 emulator: Home, the camera state, the amount step, the ₹12.50 review and receipt, Profile, and dark Home with the updated balance. Android uses Noto Serif for the serif figures and iOS uses New York.
 
 ## Mobile visual polish
 
@@ -60,8 +76,7 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 ## Next exact action
 
 1. Inspect the iOS app's accessibility labels and focus order in Accessibility Inspector. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
-2. Repeat the Android 15 smoke test on this branch: tab navigation, the ₹12.50 simulation, and the receipt opening in Activity.
-3. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
+2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
