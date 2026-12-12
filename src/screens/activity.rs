@@ -13,6 +13,7 @@ pub fn Activity(
     let mut query = use_signal(|| receipt_reference.clone().unwrap_or_default());
     let mut selected_receipt = use_signal(|| receipt_reference);
     let mut filter = use_signal(|| None::<Direction>);
+    let mut search_field = use_signal(|| None::<std::rc::Rc<MountedData>>);
 
     if transactions.is_empty() {
         return rsx! {
@@ -37,6 +38,12 @@ pub fn Activity(
                 }
         })
         .collect();
+    // The empty state announces itself, so the count is only spoken when rows remain.
+    let result_count = match filtered.len() {
+        0 => String::new(),
+        1 => String::from("1 transaction shown"),
+        count => format!("{count} transactions shown"),
+    };
 
     rsx! {
         h1 { "Activity" }
@@ -45,6 +52,7 @@ pub fn Activity(
                 "Search transactions"
                 input {
                     r#type: "search", value: "{query}", placeholder: "Name or reference",
+                    onmounted: move |event| search_field.set(Some(event.data())),
                     oninput: move |event| {
                         query.set(event.value());
                         selected_receipt.set(None);
@@ -55,6 +63,12 @@ pub fn Activity(
                 Action { label: "Clear search", on_press: move |_| {
                     query.set(String::new());
                     selected_receipt.set(None);
+                    // This button disappears with the query, so focus returns to the field it cleared.
+                    if let Some(field) = search_field() {
+                        spawn(async move {
+                            let _ = field.set_focus(true).await;
+                        });
+                    }
                 } }
             }
             div { class: "filters", role: "group", "aria-label": "Transaction direction",
@@ -66,6 +80,7 @@ pub fn Activity(
                     }
                 }
             }
+            p { class: "visually-hidden", role: "status", "{result_count}" }
         }
         if filtered.is_empty() {
             StateMessage { title: "No matching transactions", message: "Try a different name, reference, or filter." }

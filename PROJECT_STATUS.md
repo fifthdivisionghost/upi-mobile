@@ -55,6 +55,17 @@ The interface now follows the paper ledger direction in `docs/design/MOBILE_DESI
 
 Every text pairing in both themes passed the antislop contrast checker at 5.2:1 or better, and control edges at 3.4:1 or better. On the iPhone 17 simulator: Home, the camera-unavailable state, the empty-amount error, the ₹12.50 review and receipt DEMO-105, the receipt opening in Activity with its details, the Profile toggles and information rows, and dark mode on Profile and Home (balance ₹24,838.10) all rendered and worked. On the Android 15 emulator: Home, the camera state, the amount step, the ₹12.50 review and receipt, Profile, and dark Home with the updated balance. Android uses Noto Serif for the serif figures and iOS uses New York.
 
+## Accessibility audit (issue #26, first pass)
+
+An audit of the shared interface in the web preview found four places where focus was lost or a change went unannounced, plus one control announced with the wrong role. All five are fixed:
+- Back to scan and Start another simulation now move focus to the Camera unavailable heading. Previously the button that had focus disappeared and focus fell to the page body.
+- Clear search returns focus to the search field.
+- Escape on the review step returns to the amount step and keeps the entered amount. The open dialog is non-modal, so the browser had not handled the key.
+- Activity has a visually hidden status that announces how many transactions remain after a search or filter. It stays silent when the empty state, which announces itself, is shown.
+- The Profile toggles are exposed as switches, matching how they look.
+
+In the browser each of these was confirmed by where focus landed, the live status text and the element roles. On the iPhone 17 simulator, Back to scan, Activity and the switches rendered and worked without layout changes. VoiceOver speech has not been checked: the simulator has no VoiceOver, and a physical iPhone is still needed. Format, check, 14 tests, Clippy for both packages and the web build passed.
+
 ## Public repository presentation
 
 The README now opens with iPhone 17 simulator screenshots (Home, the ₹450.00 review, receipt DEMO-105, Activity and dark Home in `docs/screenshots`, taken from the main build), a feature list, the design summary, an architecture outline and the CI checks. The project is dual licensed under MIT or Apache-2.0, with `LICENSE-MIT`, `LICENSE-APACHE` and the `license` field in both Cargo manifests. `CONTRIBUTING.md`, `SECURITY.md`, issue forms for bugs and feature ideas, and a pull request template are added. Format, check, 12 tests, Clippy, the iOS package check and YAML parsing passed. Private vulnerability reporting, which `SECURITY.md` points to, is not yet enabled in the repository settings. The Rust checks workflow now cancels only superseded pull request runs, so two quick merges no longer leave a cancelled run on main that shows the badge as failing.
@@ -79,7 +90,7 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 
 ## Next exact action
 
-1. Inspect the iOS app's accessibility labels and focus order in Accessibility Inspector. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
+1. Check the shared interface fixes with Accessibility Inspector on the simulator. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
 2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.

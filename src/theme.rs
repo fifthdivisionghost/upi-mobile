@@ -97,6 +97,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .filters button[aria-pressed="true"] { background: var(--text); color: var(--canvas); }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 main:focus-visible { outline-offset: -2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .field { display: grid; gap: 8px; font-size: .875rem; font-weight: 650; }
 .field input {
   width: 100%; min-height: 48px; padding: 8px 12px; color: var(--text); background: var(--surface);

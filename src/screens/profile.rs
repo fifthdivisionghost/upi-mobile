@@ -22,10 +22,11 @@ pub fn Profile(
             h2 { "Preferences" }
             Panel {
                 label { class: "preference", "Light appearance",
-                    input { r#type: "checkbox", checked: light, onchange: move |event| on_theme.call(event.checked()) }
+                    // Styled as switches, so they are announced as switches rather than checkboxes.
+                    input { r#type: "checkbox", role: "switch", checked: light, onchange: move |event| on_theme.call(event.checked()) }
                 }
                 label { class: "preference", "Notification preference",
-                    input { r#type: "checkbox", checked: notifications, onchange: move |event| on_notifications.call(event.checked()) }
+                    input { r#type: "checkbox", role: "switch", checked: notifications, onchange: move |event| on_notifications.call(event.checked()) }
                 }
                 small { "Preferences reset when the app closes. Device notifications are unavailable." }
             }

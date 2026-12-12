@@ -13,9 +13,20 @@ pub fn Panel(children: Element) -> Element {
 }
 
 #[component]
-pub fn ReviewDialog(title: &'static str, children: Element) -> Element {
+pub fn ReviewDialog(
+    title: &'static str,
+    on_dismiss: EventHandler<()>,
+    children: Element,
+) -> Element {
     rsx! {
         dialog { open: true, class: "panel review-dialog", "aria-label": title,
+            // An `open` dialog is non-modal, so the browser does not handle Escape for it.
+            // The key is compared by name because Dioxus 0.7 and 0.8 spell the `Key` variant differently.
+            onkeydown: move |event| {
+                if event.key().to_string() == "Escape" {
+                    on_dismiss.call(());
+                }
+            },
             h2 { tabindex: "-1", onmounted: focus_on_mount, "{title}" }
             {children}
         }
