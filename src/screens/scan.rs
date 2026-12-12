@@ -142,8 +142,10 @@ pub fn Scan(
                             flow.write().review(balance);
                         },
                         label { class: "field", "Amount (₹)",
+                            // `initial_value` fills the field when it appears, such as after Edit amount,
+                            // but never overwrites typing. A bound `value` can drop keystrokes that arrive mid-render.
                             input {
-                                r#type: "text", inputmode: "decimal", value: "{amount}", placeholder: "0.00",
+                                r#type: "text", inputmode: "decimal", initial_value: "{amount}", placeholder: "0.00",
                                 "aria-describedby": if error.is_some() { "demo-limit amount-error" } else { "demo-limit" },
                                 "aria-invalid": if error.is_some() { "true" } else { "false" },
                                 oninput: move |event| flow.write().set_amount(event.value())
@@ -163,7 +165,10 @@ pub fn Scan(
                 rsx! {
                     ReviewDialog { title: "Review payment",
                         small { "Simulated payment · {recipient.reference}" }
-                        p { "Send {money(paise)} to {recipient.name} in the demo." }
+                        p { class: "receipt-summary",
+                            strong { "{money(paise)}" }
+                            "To {recipient.name}"
+                        }
                         p { "This uses the demo balance and moves no money." }
                         if let Some(message) = &error {
                             p { class: "error", role: "alert", "{message}" }
@@ -208,7 +213,7 @@ pub fn Scan(
                         }
                         p { class: "receipt-summary",
                             strong { "{money(transaction.paise)}" }
-                            " · {transaction.name}"
+                            "To {transaction.name}"
                         }
                         p { "Added to demo activity. No money moved." }
                     }
