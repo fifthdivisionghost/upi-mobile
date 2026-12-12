@@ -55,6 +55,10 @@ The interface now follows the paper ledger direction in `docs/design/MOBILE_DESI
 
 Every text pairing in both themes passed the antislop contrast checker at 5.2:1 or better, and control edges at 3.4:1 or better. On the iPhone 17 simulator: Home, the camera-unavailable state, the empty-amount error, the ₹12.50 review and receipt DEMO-105, the receipt opening in Activity with its details, the Profile toggles and information rows, and dark mode on Profile and Home (balance ₹24,838.10) all rendered and worked. On the Android 15 emulator: Home, the camera state, the amount step, the ₹12.50 review and receipt, Profile, and dark Home with the updated balance. Android uses Noto Serif for the serif figures and iOS uses New York.
 
+## Public repository presentation
+
+The README now opens with iPhone 17 simulator screenshots (Home, the ₹450.00 review, receipt DEMO-105, Activity and dark Home in `docs/screenshots`, taken from the main build), a feature list, the design summary, an architecture outline and the CI checks. The project is dual licensed under MIT or Apache-2.0, with `LICENSE-MIT`, `LICENSE-APACHE` and the `license` field in both Cargo manifests. `CONTRIBUTING.md`, `SECURITY.md`, issue forms for bugs and feature ideas, and a pull request template are added. Format, check, 12 tests, Clippy, the iOS package check and YAML parsing passed. Private vulnerability reporting, which `SECURITY.md` points to, is not yet enabled in the repository settings.
+
 ## Mobile visual polish
 
 Home uses a distinct balance card, a separated demo account reference, and a stronger Scan action. Activity groups search and filters and separates expanded transaction details. Scan gives the fictional receipt a clearer amount and confirmation, and Profile uses visible toggles with native checkbox semantics.
