@@ -142,7 +142,7 @@ The current build is a demo of an earlier, smaller spec:
 - Shell: UPI Preview and a persistent Demo mode label followed by the active screen. Bottom navigation: Home, Activity, Scan, Profile.
 - Home: greeting, demo balance, account identifier, scan and history shortcuts, recent transactions.
 - Activity: search by name or reference, filter all, incoming or outgoing, and inspect details. Handles loading, empty history, unmatched searches, and service errors with Retry.
-- Scan: states camera and permission availability. Loads a fictional recipient, takes the amount, reviews it, and shows the simulation result. The receipt opens its exact simulated record in Activity.
+- Scan: states camera and permission availability. Loads a fictional recipient, or reads a pasted `upi://pay` link (milestone 13), takes the amount unless the link fixes it, reviews it, and shows the simulation result. The receipt opens its exact simulated record in Activity.
 - Profile: demo identity, theme, notification preference, privacy and security information, help. Preferences last for the session.
 - Every transaction row and detail is marked simulated.
 

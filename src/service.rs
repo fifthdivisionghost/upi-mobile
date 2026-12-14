@@ -37,6 +37,14 @@ pub struct Recipient {
     pub reference: String,
 }
 
+/// A payment to simulate: who receives it, how much, and the note it is recorded with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Payment {
+    pub recipient: Recipient,
+    pub paise: u64,
+    pub note: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct PreviewProfile {
     pub name: String,
@@ -69,7 +77,7 @@ pub trait PreviewService {
     async fn account(&self) -> Result<Account, ServiceError>;
     fn profile(&self) -> PreviewProfile;
     fn recipient(&self) -> Recipient;
-    async fn simulate(&self, paise: u64) -> Result<Transaction, ServiceError>;
+    async fn simulate(&self, payment: Payment) -> Result<Transaction, ServiceError>;
 }
 
 struct MockState {
@@ -152,7 +160,12 @@ impl PreviewService for MockService {
         }
     }
 
-    async fn simulate(&self, paise: u64) -> Result<Transaction, ServiceError> {
+    async fn simulate(&self, payment: Payment) -> Result<Transaction, ServiceError> {
+        let Payment {
+            recipient,
+            paise,
+            note,
+        } = payment;
         let mut state = self.0.borrow_mut();
         if paise == 0 || paise > state.account.paise {
             return Err(ServiceError::new(
@@ -162,8 +175,8 @@ impl PreviewService for MockService {
 
         let transaction = Transaction {
             id: format!("DEMO-{}", state.next_reference),
-            name: self.recipient().name,
-            note: "QR payment simulation".into(),
+            name: recipient.name,
+            note,
             paise,
             direction: Direction::Outgoing,
         };
@@ -209,6 +222,14 @@ mod tests {
         task::{Context, Poll, Waker},
     };
 
+    fn payment(paise: u64) -> Payment {
+        Payment {
+            recipient: MockService::default().recipient(),
+            paise,
+            note: "QR payment simulation".into(),
+        }
+    }
+
     fn ready<T>(future: impl Future<Output = T>) -> T {
         match std::pin::pin!(future).poll(&mut Context::from_waker(Waker::noop())) {
             Poll::Ready(value) => value,
@@ -239,16 +260,16 @@ mod tests {
     fn simulation_updates_only_the_local_preview_and_rejects_overspending() {
         let service = MockService::default();
         let before = ready(service.account()).unwrap();
-        assert!(ready(service.simulate(before.paise + 1)).is_err());
-        assert!(ready(service.simulate(0)).is_err());
+        assert!(ready(service.simulate(payment(before.paise + 1))).is_err());
+        assert!(ready(service.simulate(payment(0))).is_err());
         assert_eq!(ready(service.account()).unwrap(), before);
-        let transaction = ready(service.simulate(100)).unwrap();
+        let transaction = ready(service.simulate(payment(100))).unwrap();
         let after = ready(service.account()).unwrap();
         assert_eq!(after.paise, before.paise - 100);
         assert_eq!(after.transactions[0], transaction);
         assert_eq!(transaction.direction, Direction::Outgoing);
         assert_eq!(transaction.id, "DEMO-105");
-        assert_eq!(ready(service.simulate(50)).unwrap().id, "DEMO-106");
+        assert_eq!(ready(service.simulate(payment(50))).unwrap().id, "DEMO-106");
         assert_eq!(ready(MockService::default().account()).unwrap(), before);
     }
 }
