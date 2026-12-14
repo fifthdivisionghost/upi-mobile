@@ -4,4 +4,8 @@
 - Use in-memory state and a replaceable async service contract. The app supplies owned display data and a simulation callback to the screens. Keep amounts in integer paise.
 - Keep styling embedded in Rust. Use system typography and no remote fonts or images.
 - UPI Preview is a working label. Ideas to validate with users include clearer payment review and more useful spending history.
+- The project aims to become a real UPI app (December 2026). It must operate as a third-party application provider through a sponsor PSP bank with NPCI approval, so the owner needs an Indian company and a bank partnership before real payments. Until then, all payments are simulated or run in the bank's test environment. See ROADMAP.md.
+- The backend is written in Rust, and payment data is hosted only in India.
+- Open: the NPCI Common Library and the SIM and SMS APIs are native Android and iOS components. Allowing thin Kotlin and Swift bridge layers for them would be the only exception to the Rust-only rule. Decide before milestone 17.
+- Open: which PSP bank to partner with. Confirm current NPCI and bank requirements with that bank before milestone 18.
 - Camera access is unavailable in this build. Provide an explicit fictional QR recipient to exercise the rest of the flow.

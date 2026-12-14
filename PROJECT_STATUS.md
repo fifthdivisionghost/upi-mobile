@@ -92,6 +92,7 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 
 1. Check the shared interface fixes with Accessibility Inspector on the simulator. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
 2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
+3. The roadmap now leads to a real UPI app (see ROADMAP.md). Start milestone 12: extend `docs/design/MOBILE_SCREEN_SPEC.md` with onboarding, bank linking, UPI PIN, collect requests, transaction status and complaints. In parallel, the owner can begin Gate A: registering a company and approaching sponsor PSP banks.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
