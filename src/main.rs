@@ -2,6 +2,7 @@ mod components;
 mod screens;
 mod service;
 mod theme;
+mod upi;
 
 use dioxus::prelude::*;
 
@@ -131,9 +132,9 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
                                 Scan {
                                     recipient: service.recipient(),
                                     balance: data.paise,
-                                    on_simulate: move |paise| -> SimulationFuture {
+                                    on_simulate: move |payment| -> SimulationFuture {
                                         let service = service.clone();
-                                        Box::pin(async move { service.simulate(paise).await })
+                                        Box::pin(async move { service.simulate(payment).await })
                                     },
                                     on_busy: move |value| busy.set(value),
                                     on_recorded: move |_| account.restart(),
@@ -172,7 +173,7 @@ fn preview(service: impl PreviewService + Clone + 'static) -> Element {
 mod tests {
     use super::*;
     use dioxus::dioxus_core::Mutation;
-    use service::{Account, PreviewProfile, Recipient, ServiceError, Transaction};
+    use service::{Account, Payment, PreviewProfile, Recipient, ServiceError, Transaction};
 
     #[derive(Clone)]
     struct AlternatePreview {
@@ -205,7 +206,7 @@ mod tests {
             }
         }
 
-        async fn simulate(&self, _paise: u64) -> Result<Transaction, ServiceError> {
+        async fn simulate(&self, _payment: Payment) -> Result<Transaction, ServiceError> {
             Err(ServiceError::new(
                 "Alternate preview does not simulate payments.",
             ))

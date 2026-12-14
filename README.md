@@ -43,7 +43,7 @@ rustup target add wasm32-unknown-unknown
 dx serve --web
 ```
 
-To walk the demo, open **Scan → Use demo QR recipient**, enter **₹12.50**, then choose **Review simulation → Simulate payment**. **View in Activity** opens the matching transaction. From a fresh session, Home shows the balance drop from ₹24,850.60 to ₹24,838.10. Demo history and preferences reset when the app closes.
+To walk the demo, open **Scan → Use demo QR recipient**, enter **₹12.50**, then choose **Review simulation → Simulate payment**. **View in Activity** opens the matching transaction. From a fresh session, Home shows the balance drop from ₹24,850.60 to ₹24,838.10. To try a payment link, paste one such as `upi://pay?pa=juniper@okbank&pn=Juniper%20Coffee&am=180.00&tn=Table%204` into **Paste a UPI payment link** and choose **Use link**. The payment is still simulated. Demo history and preferences reset when the app closes.
 
 ## Run on a phone
 

@@ -78,6 +78,16 @@ Formatting, Rust checks, all six tests, Clippy, and the Android and web builds p
 
 On Android 15, TalkBack's speech captions identified both Profile preferences and showed their checked and unchecked states. Hardware touch exploration and double-taps activated Activity filters. Captions showed the selected state, and Incoming and Outgoing returned only their matching simulated transactions. The emulator ran without audio output, so this check used the text sent to speech synthesis. [UI polish issue #24](https://github.com/fifthdivisionghost/upi-mobile/issues/24)
 
+## Milestone 13: UPI payment links (first part)
+
+`src/upi.rs` reads `upi://pay` links, the format inside UPI QR codes. It takes the payee's UPI ID (`pa`), name (`pn`), amount (`am`), currency (`cu`) and note (`tn`), and ignores fields meant for the bank. It refuses a link with no or an invalid UPI ID, an invalid amount, a currency other than rupees, damaged percent-encoding, control characters, overlong text, or any field repeated, since a repeated payee could show one person and pay another.
+
+Scan has a "Paste a UPI payment link" field under the demo recipient. A valid link opens the amount step with the link's UPI ID, name and note. An amount set by the link is shown and can't be changed, and choosing a new payee always clears the amount. The name is labelled as coming from the link and not checked with a bank. The service's `simulate` now takes a `Payment` (recipient, amount, note), so the receipt and Activity record the link's payee and note. Payments are still simulated.
+
+Format, check, 26 tests (12 new), Clippy, the mobile-feature check, the web build, and the iOS package check and Clippy as CI runs them all passed. `cargo clippy --all-targets` on the iOS package fails to build the tests, because they use the Dioxus 0.7 `dioxus_core` path; this was already the case and CI doesn't run it. In the web preview: a non-UPI link showed its reason and kept focus in the field, and a link for ₹180.00 to Juniper Coffee with the note "Table 4" went through review and the receipt (DEMO-105) and opened in Activity with that note. At 320 × 568 the Scan screen had no horizontal overflow. Not yet tried on Android or iOS.
+
+Not done yet: camera scanning, and opening `upi://` links from other apps.
+
 ## Active and pending
 
 - Android: `dx build --android --target aarch64-linux-android --locked` succeeded locally with SDK 35, NDK 29, and JDK 17. Android build tools verified the debug APK signature and arm64 library. The APK installed and ran on a Pixel 6 API 35 arm64 emulator.
@@ -92,7 +102,8 @@ On Android 15, TalkBack's speech captions identified both Profile preferences an
 
 1. Check the shared interface fixes with Accessibility Inspector on the simulator. Install a signed development build on a physical iPhone and repeat the demo flow with VoiceOver. [VoiceOver issue #26](https://github.com/fifthdivisionghost/upi-mobile/issues/26)
 2. Revisit the separate iOS package once a Dioxus release supports UIKit scenes and Android mounted-event focus in the same version.
-3. Milestone 12's first draft is in `docs/design/MOBILE_SCREEN_SPEC.md`: onboarding and device binding, bank linking, UPI PIN, UPI ID, Home with Check balance, Pay, payment status, merchant requests, Activity, complaints, blocking and Profile, each with its error and timeout states. Next: review the draft, check the items marked (confirm) with a partner bank once there is one, then turn the spec into screen designs and a service contract for milestones 13 and 14. In parallel, the owner can begin Gate A: registering a company and approaching sponsor PSP banks.
+3. Milestone 12's first draft is in `docs/design/MOBILE_SCREEN_SPEC.md`: onboarding and device binding, bank linking, UPI PIN, UPI ID, Home with Check balance, Pay, payment status, merchant requests, Activity, complaints, blocking and Profile, each with its error and timeout states. Next: review the draft, check the items marked (confirm) with a partner bank once there is one, then turn the spec into screen designs and a service contract for milestone 14. In parallel, the owner can begin Gate A: registering a company and approaching sponsor PSP banks.
+4. Milestone 13: try the pasted-link flow on Android and iOS. Then add camera scanning. A camera preview and a QR decoder need native camera access (Android CameraX or the WebView's camera permission, iOS AVFoundation), so first check whether the Dioxus WebView can grant camera access to `getUserMedia` on both platforms. If it can't, camera scanning waits for the native bridge decision in DECISIONS.md. Opening `upi://` links from other apps needs an Android intent filter and an iOS URL scheme.
 
 To reproduce the SDK setup and build on a new Apple silicon Mac, review and accept the applicable SDK licenses first.
 
